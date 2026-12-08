@@ -90,7 +90,7 @@ function s.excost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.RegisterEffect(e1,tp)
 end
 function s.extg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)>=e:GetLabel() end
+	if chk==0 then return true end
 end
 function s.exop(e,tp,eg,ep,ev,re,r,rp)
 	local ct=e:GetLabel()

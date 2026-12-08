@@ -1,14 +1,15 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto'),{pathToFileURL}=require('node:url'),{candidateCard}=require('./fresh_candidate_card.cjs');
-const ROOT=path.resolve(__dirname,'..'),boss=212684822,lab=900001210,filler=900001211,helper=900001212,helper2=process.argv.includes('--official')?Number(process.argv.find(a=>a.startsWith('--recipient='))?.split('=')[1]||15989522):900001213,helper3=900001214;
+const fallSearch=process.argv.includes('--fall');
+const ROOT=path.resolve(__dirname,'..'),boss=212684822,lab=fallSearch?224751741:900001210,filler=900001211,helper=900001212,helper2=process.argv.includes('--official')?Number(process.argv.find(a=>a.startsWith('--recipient='))?.split('=')[1]||15989522):900001213,helper3=900001214;
 async function main(){
  const mod=await import(pathToFileURL(path.join(path.dirname(require.resolve('@n1xx1/ocgcore-wasm')),'dist/index.js')).href);
  const {OcgMessageType:M,OcgResponseType:R,OcgLocation:L,OcgPosition:P,OcgProcessResult:S,SelectIdleCMDAction:A,OcgQueryFlags:Q}=mod;
  const core=await mod.default({sync:true,print(){},printErr(){}}),results=[];
  const control=['no-search'].find(c=>process.argv.includes('--'+c));
- for(const test of [{},{trap:true},{send:true},{send:true,trap:true}]){
+ for(const test of (fallSearch?[{},{send:true}]:[{},{trap:true},{send:true},{send:true,trap:true}])){
  const logs=[],trace=[],base={alias:0,setcodes:[],type:17,level:2,attribute:1,race:1n,attack:100,defense:100,lscale:0,rscale:0,link_marker:0};
- const cards=new Map([[boss,candidateCard(boss)],[lab,{...base,code:lab,type:test.trap?4:2,setcodes:[0x27e9]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:65,attack:1000,setcodes:[]}],[helper3,{...base,code:helper3,type:2}]]);
+ const cards=new Map([[boss,candidateCard(boss)],[lab,fallSearch?require('./fresh_installed_card.cjs').candidateCard(lab):{...base,code:lab,type:test.trap?4:2,setcodes:[0x27e9]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:65,attack:1000,setcodes:[]}],[helper3,{...base,code:helper3,type:2}]]);
  cards.set(240299293,{...candidateCard(240299293),level:test.zeroLevel?0:1});cards.set(246380598,candidateCard(246380598));
  const reader=name=>{
  if(((process.argv.includes('--actual-support')||process.argv.includes('--proper-support'))?[240299293]:[240299293,246380598]).some(c=>name==='c'+c+'.lua'))return 'local s,id=GetID() function s.initial_effect(c) end';

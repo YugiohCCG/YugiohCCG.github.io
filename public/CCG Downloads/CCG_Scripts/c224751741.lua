@@ -72,6 +72,12 @@ function s.fusop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 	if not Duel.IsPlayerCanSpecialSummonMonster(tp,TOKEN_PROTOGENIC,SET_TO_PROTO,TYPES_TOKEN_MONSTER,0,0,1,RACE_GALAXY,ATTRIBUTE_DARK) then return end
 	local token=Duel.CreateToken(tp,TOKEN_PROTOGENIC)
+	local ea=Effect.CreateEffect(c)
+	ea:SetType(EFFECT_TYPE_SINGLE)
+	ea:SetCode(EFFECT_CHANGE_ATTRIBUTE)
+	ea:SetValue(ATTRIBUTE_DARK)
+	ea:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
+	token:RegisterEffect(ea)
 	if Duel.SpecialSummon(token,0,tp,tp,false,false,POS_FACEUP)==0 then return end
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -81,10 +87,6 @@ function s.fusop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	e1:SetValue(1)
 	token:RegisterEffect(e1)
-	local e2=e1:Clone()
-	e2:SetCode(EFFECT_CHANGE_ATTRIBUTE)
-	e2:SetValue(ATTRIBUTE_DARK)
-	token:RegisterEffect(e2)
 	local mg=Duel.GetMatchingGroup(s.matfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,nil,e,nil)
 	local fg=Duel.GetMatchingGroup(s.fusfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg)
 	if #fg==0 then return end

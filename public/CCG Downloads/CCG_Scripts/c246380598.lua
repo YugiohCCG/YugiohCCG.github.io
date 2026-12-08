@@ -10,6 +10,7 @@ function s.initial_effect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
 	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
 	e0:SetCode(EFFECT_SPSUMMON_CONDITION)
+	e0:SetValue(function(e) return e:GetHandler():IsStatus(STATUS_PROC_COMPLETE) end)
 	c:RegisterEffect(e0)
 	--Cannot be Normal Summoned/Set
 	local e1=Effect.CreateEffect(c)
@@ -42,20 +43,17 @@ function s.initial_effect(c)
 	local e5=e4:Clone()
 	e5:SetCode(EFFECT_DISABLE_EFFECT)
 	c:RegisterEffect(e5)
-	--Opponent takes battle damage you would have taken
+	--Reflect battle damage, then halve the reflected share
 	local e6=Effect.CreateEffect(c)
 	e6:SetType(EFFECT_TYPE_SINGLE)
 	e6:SetCode(EFFECT_REFLECT_BATTLE_DAMAGE)
 	e6:SetValue(1)
 	c:RegisterEffect(e6)
 	local e7=Effect.CreateEffect(c)
-	e7:SetType(EFFECT_TYPE_FIELD)
-	e7:SetCode(EFFECT_CHANGE_BATTLE_DAMAGE)
-	e7:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+	e7:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e7:SetCode(EVENT_PRE_BATTLE_DAMAGE)
 	e7:SetRange(LOCATION_MZONE)
-	e7:SetTargetRange(1,0)
-	e7:SetCondition(s.damcon)
-	e7:SetValue(HALF_DAMAGE)
+	e7:SetOperation(s.damop)
 	c:RegisterEffect(e7)
 	--Tribute 1 Token; double 1 monster's ATK/DEF
 	local e8=Effect.CreateEffect(c)
@@ -64,7 +62,6 @@ function s.initial_effect(c)
 	e8:SetType(EFFECT_TYPE_QUICK_O)
 	e8:SetCode(EVENT_FREE_CHAIN)
 	e8:SetRange(LOCATION_MZONE)
-	e8:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e8:SetCountLimit(1,id)
 	e8:SetCost(s.tokencost)
 	e8:SetTarget(s.atktg)
@@ -121,8 +118,14 @@ end
 function s.distg(e,c)
 	return c:IsFaceup() and s.doubled(c)
 end
-function s.damcon(e)
-	return e:GetHandler():GetBattleTarget()~=nil
+function s.damop(e,tp,eg,ep,ev)
+	local c=e:GetHandler()
+	local tc=c:GetBattleTarget()
+	if not tc or ep==tp then return end
+	local both=c:IsHasEffect(EFFECT_BOTH_BATTLE_DAMAGE) or tc:IsHasEffect(EFFECT_BOTH_BATTLE_DAMAGE)
+	if not both and not eg:IsContains(tc) then return end
+	-- When both players would take equal damage, reflection combines both shares.
+	Duel.ChangeBattleDamage(ep,math.floor(ev*(both and 0.75 or 0.5)))
 end
 function s.tokencostfilter(c)
 	return c:IsCode(TOKEN_PROTOGENIC) and c:IsReleasable()
@@ -136,15 +139,13 @@ end
 function s.atkfilter(c)
 	return c:IsFaceup() and c:IsType(TYPE_MONSTER)
 end
-function s.atktg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_MZONE) and s.atkfilter(chkc) end
-	if chk==0 then return Duel.IsExistingTarget(s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
-	Duel.SelectTarget(tp,s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)
+function s.atktg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
 end
 function s.atkop(e,tp,eg,ep,ev,re,r,rp)
-	local tc=Duel.GetFirstTarget()
-	if not (tc and tc:IsRelateToEffect(e) and tc:IsFaceup()) then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+	local tc=Duel.SelectMatchingCard(tp,s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil):GetFirst()
+	if not tc then return end
 	local atk=math.max(0,tc:GetAttack())
 	local def=math.max(0,tc:GetDefense())
 	if atk>0 then

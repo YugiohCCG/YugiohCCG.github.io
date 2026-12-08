@@ -1,0 +1,21 @@
+(node:23636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS {}
+PASS {"wrongSet":true}
+PASS {"wrongLevel":true}
+PASS {"oneMaterial":true}
+PASS {"normalMaterial":true}
+PASS {"search":"grave"}
+PASS {"search":"none"}
+PASS {"decline":true}
+FAIL {"follow":"direct"}: Exactly one battle follow-up offer when eligible
+
+0 !== 1
+
+PASS {"follow":"destroy"}
+PASS {"follow":"both"}
+PASS {"follow":"wrongRecipient"}
+FAIL {"follow":"sharedBattle"}: Exactly one battle follow-up offer when eligible
+
+0 !== 1
+

@@ -15,7 +15,18 @@ import type { Card } from "../types/card";
 import customCardsData from "../data/cards.json";
 import { asset } from "../utils/assets";
 import { isExtraDeckCard } from "../utils/memberships";
-import { serializeOmegaDeck, serializeXmlDeck, type DeckSection, type DeckState } from "../utils/deck";
+import {
+  countDeckCopies,
+  deckCopyKey,
+  duelingbookNameKey,
+  readDuelingbookReference,
+  serializeOmegaDeck,
+  serializeXmlDeck,
+  type DeckSection,
+  type DeckState,
+  type DuelingbookCard,
+  type DuelingbookCatalog,
+} from "../utils/deck";
 
 const EMPTY: DeckState = { main: [], extra: [], side: [] };
 const STORAGE_KEY = "ccg_deck_builder_v1";
@@ -72,12 +83,17 @@ function beginDrag(event: DragEvent, payload: DragPayload) {
 }
 
 export default function DeckBuilder() {
-  usePageMeta("Deck Builder", "Build, validate, save, and export decks using every CCG and Yu-Gi-Oh! card.");
+  usePageMeta();
   const { open } = useImageViewer();
   const customCards = customCardsData as Card[];
   const { data: officialCards, loading: loadingOfficial, error: officialError } = useRemoteJson<Card[]>("data/yugioh-cards.json");
   const { legalFor } = useBanlistCards("TCG");
   const [deck, setDeck] = useState<DeckState>(initialDeck);
+  const [duelingbookCatalog, setDuelingbookCatalog] = useState<DuelingbookCatalog | null>(null);
+  const [duelingbookReference, setDuelingbookReference] = useState(new Map<string, DuelingbookCard>());
+  const [showXmlOptions, setShowXmlOptions] = useState(false);
+  const [loadingXml, setLoadingXml] = useState(false);
+  const [xmlError, setXmlError] = useState("");
   const [params, setParams] = useSearchParams();
   const handledSample = useRef<string | null>(null);
   const filtersDialog = useRef<HTMLDialogElement>(null);
@@ -124,7 +140,8 @@ export default function DeckBuilder() {
 
   useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(deck)), [deck]);
 
-  const copiesIn = (state: DeckState, id: number) => state.main.filter((value) => value === id).length + state.extra.filter((value) => value === id).length + state.side.filter((value) => value === id).length;
+  const resolveIdentity = (id: number) => byId.get(id);
+  const copiesIn = (state: DeckState, id: number) => countDeckCopies(state, id, resolveIdentity);
   const copies = (id: number) => copiesIn(deck, id);
   const copyLimit = (card: Card) => { const legal = card.legal ?? legalFor(card); return legal?.banned ? 0 : legal?.limited ? 1 : legal?.semiLimited ? 2 : 3; };
   const sectionAccepts = (card: Card, section: DeckSection) => section === "side" || (section === "extra" ? isExtraDeckCard(card) : !isExtraDeckCard(card));
@@ -183,8 +200,7 @@ export default function DeckBuilder() {
     });
   };
 
-  const exportDeck = (format: "ydk" | "xml") => {
-    const content = format === "xml" ? serializeXmlDeck(deck, id => byId.get(id)?.name) : serializeOmegaDeck(deck);
+  const downloadDeck = (content: string, format: "ydk" | "xml") => {
     const url = URL.createObjectURL(new Blob([content], { type: format === "xml" ? "application/xml" : "text/plain" }));
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -193,8 +209,51 @@ export default function DeckBuilder() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const prepareXml = (catalog: DuelingbookCatalog) => serializeXmlDeck(deck, passcode => {
+    const isCustom = customIds.has(passcode);
+    const entry = isCustom ? undefined : catalog[passcode];
+    if (entry) return { id: entry[0], name: entry[1], passcode };
+    const name = byId.get(passcode)?.name;
+    const reference = name ? duelingbookReference.get(duelingbookNameKey(name)) : undefined;
+    return reference && (isCustom || reference.passcode === passcode) ? reference : undefined;
+  });
+
+  const exportXml = async () => {
+    setXmlError("");
+    let catalog = duelingbookCatalog;
+    if (!catalog) {
+      setLoadingXml(true);
+      try {
+        const response = await fetch(asset("data/duelingbook-cards.json"));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        catalog = await response.json() as DuelingbookCatalog;
+        setDuelingbookCatalog(catalog);
+      } catch {
+        setXmlError("Could not load the Duelingbook card catalog. Try again.");
+        return;
+      } finally {
+        setLoadingXml(false);
+      }
+    }
+    const result = prepareXml(catalog);
+    setShowXmlOptions(result.missing.length > 0);
+    if (!result.missing.length) downloadDeck(result.xml, "xml");
+  };
+
+  const addDuelingbookReference = async (file: File) => {
+    setXmlError("");
+    try {
+      const cards = readDuelingbookReference(await file.text());
+      setDuelingbookReference(current => new Map([...current, ...cards]));
+    } catch (error) {
+      setXmlError(error instanceof Error ? error.message : "Could not read the reference deck.");
+    }
+  };
+
+  const xmlOptions = showXmlOptions && duelingbookCatalog ? prepareXml(duelingbookCatalog) : null;
+  const deckHasCards = Object.values(deck).some(section => section.length > 0);
   const respectsLimits = [...deck.main, ...deck.extra, ...deck.side].every((id) => { const card = byId.get(id); return !card || copies(id) <= copyLimit(card); });
-  const legalityIssues = new Set([...deck.main, ...deck.extra, ...deck.side].filter((id) => { const card = byId.get(id); return card && copies(id) > copyLimit(card); })).size;
+  const legalityIssues = new Set([...deck.main, ...deck.extra, ...deck.side].filter((id) => { const card = byId.get(id); return card && copies(id) > copyLimit(card); }).map(id => deckCopyKey(id, resolveIdentity))).size;
   const valid = deck.main.length >= 40 && deck.main.length <= 60 && deck.extra.length <= 15 && deck.side.length <= 15 && respectsLimits;
   const validationMessage = valid
     ? "Deck is export-ready."
@@ -208,10 +267,25 @@ export default function DeckBuilder() {
     <section className="card deck-builder-hero">
       <p className="deck-kicker">Omega deck workshop</p>
       <div className="deck-builder-heading">
-        <div><PrintTitle as="h1" caption="YOUR NEXT / STRATEGY" className="font-display text-4xl">Deck Builder</PrintTitle><p>Search the complete CCG and Yu-Gi-Oh! catalog. Drag cards onto a deck zone, rearrange them, then export as <code>.ydk</code> or <code>.xml</code>.</p></div>
-        <div className="flex flex-wrap gap-2"><button className="btn" type="button" onClick={() => setDeck(EMPTY)}>Clear</button><button className="btn btn-primary" type="button" onClick={() => exportDeck("ydk")} disabled={!valid}>Export .ydk</button><button className="btn" type="button" onClick={() => exportDeck("xml")} disabled={!deck.main.length && !deck.extra.length && !deck.side.length}>Export .xml</button></div>
+        <div><PrintTitle as="h1" caption="YOUR NEXT / STRATEGY" className="font-display text-4xl">Custom Yu-Gi-Oh! Deck Builder</PrintTitle><p>Build a deck with custom and official Yu-Gi-Oh! cards. Export YDK for YGO Omega or XML for cards available in Duelingbook.</p></div>
+        <div className="flex flex-wrap gap-2"><button className="btn" type="button" onClick={() => setDeck(EMPTY)}>Clear</button><button className="btn btn-primary" type="button" onClick={() => downloadDeck(serializeOmegaDeck(deck), "ydk")} disabled={!valid}>Export .ydk</button><button className="btn" type="button" onClick={exportXml} disabled={!deckHasCards || loadingXml}>{loadingXml ? "Loading card IDs…" : "Duelingbook .xml"}</button></div>
       </div>
       <div className={`deck-validation ${valid ? "is-valid" : "is-incomplete"}`} role="status">{validationMessage}</div>
+      {xmlOptions && deckHasCards && <div className="space-y-2">
+        {xmlOptions.missing.length > 0 ? <>
+          <p role="status">{xmlOptions.missing.length} card{xmlOptions.missing.length === 1 ? " needs" : "s need"} a Duelingbook ID. Custom cards must already exist on Duelingbook.</p>
+          <details><summary>Show unmatched cards</summary><ul>{xmlOptions.missing.map(id => <li key={id}>{byId.get(id)?.name ?? id}</li>)}</ul></details>
+          <label className="block">Load a Duelingbook XML deck containing those cards
+            <input className="ml-2" type="file" accept=".xml,application/xml,text/xml" onChange={event => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void addDuelingbookReference(file);
+            }} />
+          </label>
+          {xmlOptions.exportedCopies > 0 && <button className="btn" type="button" onClick={() => downloadDeck(xmlOptions.xml, "xml")}>Export matched cards only ({xmlOptions.exportedCopies})</button>}
+        </> : <p role="status">All card IDs matched. Choose Duelingbook .xml to download the full deck.</p>}
+      </div>}
+      {xmlError && <p role="alert">{xmlError}</p>}
     </section>
 
     <div className="deck-workspace">

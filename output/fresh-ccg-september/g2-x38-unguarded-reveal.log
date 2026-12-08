@@ -1,0 +1,25 @@
+(node:26472) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS {}
+PASS {"wrongSet":true}
+PASS {"wrongLevel":true}
+PASS {"oneMaterial":true}
+PASS {"normalMaterial":true}
+PASS {"search":"grave"}
+PASS {"search":"none"}
+FAIL {"search":"redirect"}: Opponent sees exactly the cards received
+
+1 !== 0
+
+FAIL {"search":"redirect","fromGrave":true}: Opponent sees exactly the cards received
+
+1 !== 0
+
+PASS {"shared":true}
+PASS {"decline":true}
+PASS {"follow":"direct"}
+PASS {"follow":"destroy"}
+PASS {"follow":"both"}
+PASS {"follow":"wrongRecipient"}
+PASS {"follow":"sharedBattle"}
+PASS {"follow":"sharedBattle","battleReset":true}

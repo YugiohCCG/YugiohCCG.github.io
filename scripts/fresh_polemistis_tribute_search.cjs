@@ -1,21 +1,22 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto'),{pathToFileURL}=require('node:url'),{candidateCard}=require('./fresh_candidate_card.cjs');
-const ROOT=path.resolve(__dirname,'..'),boss=254065048,lab=900001210,filler=900001211,helper=900001212,helper2=process.argv.includes('--official')?Number(process.argv.find(a=>a.startsWith('--recipient='))?.split('=')[1]||15989522):900001213,helper3=900001214;
+const chapterSearch=process.argv.includes('--chapter'), birthSearch=chapterSearch||process.argv.includes('--birth');
+const ROOT=path.resolve(__dirname,'..'),boss=254065048,lab=chapterSearch?241957394:birthSearch?239245471:900001210,filler=900001211,helper=900001212,helper2=process.argv.includes('--official')?Number(process.argv.find(a=>a.startsWith('--recipient='))?.split('=')[1]||15989522):900001213,helper3=900001214;
 async function main(){
  const mod=await import(pathToFileURL(path.join(path.dirname(require.resolve('@n1xx1/ocgcore-wasm')),'dist/index.js')).href);
  const {OcgMessageType:M,OcgResponseType:R,OcgLocation:L,OcgPosition:P,OcgProcessResult:S,SelectIdleCMDAction:A,OcgQueryFlags:Q}=mod;
  const core=await mod.default({sync:true,print(){},printErr(){}}),results=[];
  const control=['no-search'].find(c=>process.argv.includes('--'+c));
- for(const test of [{},{trap:true},{send:true},{send:true,trap:true}]){
+ for(const test of (birthSearch?[{},{send:true}]:[{},{trap:true},{send:true},{send:true,trap:true}])){
  const logs=[],trace=[],base={alias:0,setcodes:[],type:17,level:2,attribute:1,race:1n,attack:100,defense:100,lscale:0,rscale:0,link_marker:0};
- const cards=new Map([[boss,candidateCard(boss)],[lab,{...base,code:lab,type:test.trap?4:2,setcodes:[0x7398]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:65,attack:1000,setcodes:[]}],[helper3,{...base,code:helper3,type:2}]]);
+ const cards=new Map([[boss,candidateCard(boss)],[lab,birthSearch?require('./fresh_installed_card.cjs').candidateCard(lab):{...base,code:lab,type:test.trap?4:2,setcodes:[0x7398]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:65,attack:1000,setcodes:[]}],[helper3,{...base,code:helper3,type:2}]]);
  cards.set(240299293,{...candidateCard(240299293),level:test.zeroLevel?0:1});cards.set(224225695,candidateCard(224225695));
  const reader=name=>{
  if(((process.argv.includes('--actual-support')||process.argv.includes('--proper-support'))?[240299293]:[240299293,224225695]).some(c=>name==='c'+c+'.lua'))return 'local s,id=GetID() function s.initial_effect(c) end';
  if(name==='c'+helper+'.lua')return `local s,id=GetID() function s.initial_effect(c) local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_ACTIVATE) e:SetCode(EVENT_FREE_CHAIN) e:SetOperation(function(e,tp) Duel.SpecialSummon(Duel.GetFirstMatchingCard(Card.IsCode,tp,${test.sourceGrave?'LOCATION_GRAVE':'LOCATION_EXTRA'},0,nil,${boss}),0,tp,tp,true,true,POS_FACEUP) end) c:RegisterEffect(e) end`;
  if(name==='c'+helper2+'.lua'&&!process.argv.includes('--official'))return `local s,id=GetID() s.material_setcode=${test.wrongMaterial?'0x8d':'0xbd'} function s.initial_effect(c) end`;
- if([lab,filler].some(c=>name==='c'+c+'.lua'))return 'local s,id=GetID() function s.initial_effect(c) end';if(name==='c0.lua')return '';
- const file=[path.join(ROOT,'public/CCG Downloads/CCG_Scripts',name),path.join(ROOT,'tmp/omega_scripts',name)].find(f=>fs.existsSync(f));assert(file,'Missing '+name);let lua=fs.readFileSync(file,'utf8');
+ if([...(chapterSearch?[]:[lab]),filler].some(c=>name==='c'+c+'.lua'))return 'local s,id=GetID() function s.initial_effect(c) end';if(name==='c0.lua')return '';
+ const file=[chapterSearch&&process.env.CCG_OMEGA_SCRIPTS&&path.join(process.env.CCG_OMEGA_SCRIPTS,name),path.join(ROOT,'public/CCG Downloads/CCG_Scripts',name),path.join(ROOT,'tmp/omega_scripts',name)].find(f=>f&&fs.existsSync(f));assert(file,'Missing '+name);let lua=fs.readFileSync(file,'utf8');
  if(name==='c'+boss+'.lua'){if(control==='no-search')lua=lua.replace('Duel.SendtoHand(tc,nil,REASON_EFFECT)>0','false').replace('Duel.SendtoGrave(tc,REASON_EFFECT)','do end');
  }return lua;
  };

@@ -38,6 +38,29 @@ if(process.argv.includes('--grave')){
  const artifact='current-kaiser-procedure-payment-'+code+(process.argv.includes('--before')?'-before':'');
  replace(artifact+"'",artifact+"-grave'");
 }
+if(process.argv.includes('--unique')){
+ replace('[{},{replacement:true}]','[{},{ownCopy:true},{opponentCopy:true}]');
+ const artifact='current-kaiser-procedure-payment-'+code+(process.argv.includes('--grave')?'-grave':'');
+ replace(artifact+"'","kaiser-gain-dependency-batch/unique"+(process.argv.includes('--grave')?'-grave':'-hand')+(process.argv.includes('--no-unique')?'-control':'')+"'");
+ replace('add(mats[0],L.GRAVE);','if(test.ownCopy||test.opponentCopy)add(boss,L.MZONE,test.opponentCopy?1:0,1);add(mats[0],L.GRAVE);');
+ replace('const eligible=!test.duplicate','const eligible=!test.ownCopy&&!test.duplicate');
+ replace("let lua=fs.readFileSync(file,'utf8');", "let lua=fs.readFileSync(name==='c'+boss+'.lua'?path.join(process.env.CCG_OMEGA_SCRIPTS,name):file,'utf8'); "+(process.argv.includes('--no-unique')?"if(name==='c'+boss+'.lua')lua=lua.replace('c:SetUniqueOnField(1,0,id)','');":""));
+}
+if(process.argv.includes('--eligibility')){
+ replace('[{},{replacement:true}]','[{},{short:true},{light:true},{repeatName:true},{oneScarstech:true}]');
+ const fromGrave=process.argv.includes('--grave');
+ const artifact='current-kaiser-procedure-payment-'+code+(fromGrave?'-grave':'');
+ replace(artifact+"'","kaiser-gain-dependency-batch/eligibility"+(fromGrave?'-grave':'-hand')+"'");
+ replace("const cards=new Map(mats.map(code=>[code,{...base,code}]));",
+  "const cards=new Map(mats.map(code=>[code,{...base,code}])); cards.get(mats[2]).setcodes=[]; if(test.light)cards.get(mats[2]).attribute=16; if(test.oneScarstech)cards.get(mats[1]).setcodes=[];");
+ replace('add(mats[1],L.GRAVE);add(mats[2],L.GRAVE);',
+  'add(test.repeatName?mats[0]:mats[1],L.GRAVE);if(!test.short)add(mats[2],L.GRAVE);add(mats[3],L.MZONE,0,3);add(mats[3],L.MZONE,0,4);');
+ replace('cards.set(boss,candidateCard(boss));',"cards.set(boss,require('./fresh_installed_card.cjs').candidateCard(boss));");
+ replace("assert(query(L.REMOVED).some(c=>c.code===mats[1]));","assert.equal(query(L.REMOVED).filter(c=>mats.includes(c.code)&&(c.reason&0x80)).length,3,'Exactly three real cost banishments');");
+ replace('const eligible=!test.duplicate', 'const eligible=!test.short&&!test.light&&!test.repeatName&&!test.oneScarstech&&!test.duplicate');
+ replace('if(!summoned){const index=',"if(!summoned){assert(![...p.summons,...p.monster_sets].some(c=>c.code===boss),'No Normal Summon or Set with two Tribute monsters');const index=");
+ replace("let lua=fs.readFileSync(file,'utf8');", "let lua=fs.readFileSync(name==='c'+boss+'.lua'?path.join(process.env.CCG_OMEGA_SCRIPTS,name):file,'utf8');");
+}
 const fixture=new Module(file,module);
 fixture.filename=file;
 fixture.paths=module.paths;

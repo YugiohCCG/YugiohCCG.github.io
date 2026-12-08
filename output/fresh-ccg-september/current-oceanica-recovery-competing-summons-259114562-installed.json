@@ -7,7 +7,8 @@
         "bothHands": true,
         "ownMode": true,
         "originalNormal": false,
-        "followupNormal": false
+        "followupNormal": false,
+        "secondLink": false
       },
       "failure": null,
       "accepted": true,
@@ -397,6 +398,70 @@
           "hint": "2143057458"
         },
         {
+          "type": 73,
+          "chain_size": 1
+        },
+        {
+          "type": 74
+        },
+        {
+          "type": 2,
+          "hint_type": 3,
+          "player": 1,
+          "hint": "900009512"
+        },
+        {
+          "type": 18,
+          "player": 1,
+          "count": 1,
+          "field_mask": 4294967265
+        },
+        {
+          "type": 50,
+          "card": 900009512,
+          "from": {
+            "controller": 1,
+            "location": 2,
+            "sequence": 0,
+            "position": 10
+          },
+          "to": {
+            "controller": 1,
+            "location": 4,
+            "sequence": 1,
+            "position": 1
+          }
+        },
+        {
+          "type": 62,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 63
+        },
+        {
           "type": 14,
           "player": 1,
           "options": [
@@ -424,17 +489,10 @@
           "max": 1,
           "selects": [
             {
-              "code": 900009512,
-              "controller": 1,
-              "location": 2,
-              "sequence": 0,
-              "position": 10
-            },
-            {
               "code": 900009847,
               "controller": 1,
               "location": 2,
-              "sequence": 1,
+              "sequence": 0,
               "position": 10
             }
           ]
@@ -449,57 +507,11 @@
           "type": 18,
           "player": 1,
           "count": 1,
-          "field_mask": 4294967265
-        },
-        {
-          "type": 50,
-          "card": 900009847,
-          "from": {
-            "controller": 1,
-            "location": 2,
-            "sequence": 1,
-            "position": 10
-          },
-          "to": {
-            "controller": 1,
-            "location": 4,
-            "sequence": 1,
-            "position": 1
-          }
-        },
-        {
-          "type": 62,
-          "code": 900009847,
-          "controller": 1,
-          "location": 4,
-          "sequence": 1,
-          "position": 1
-        },
-        {
-          "type": 63
-        },
-        {
-          "type": 73,
-          "chain_size": 1
-        },
-        {
-          "type": 74
-        },
-        {
-          "type": 2,
-          "hint_type": 3,
-          "player": 1,
-          "hint": "900009512"
-        },
-        {
-          "type": 18,
-          "player": 1,
-          "count": 1,
           "field_mask": 4294967267
         },
         {
           "type": 50,
-          "card": 900009512,
+          "card": 900009847,
           "from": {
             "controller": 1,
             "location": 2,
@@ -515,7 +527,7 @@
         },
         {
           "type": 62,
-          "code": 900009512,
+          "code": 900009847,
           "controller": 1,
           "location": 4,
           "sequence": 2,
@@ -543,11 +555,89 @@
           "type": 63
         },
         {
+          "type": 12,
+          "player": 1,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "description": "221"
+        },
+        {
+          "type": 70,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "triggering_controller": 1,
+          "triggering_location": 4,
+          "triggering_sequence": 1,
+          "description": "0",
+          "chain_size": 1
+        },
+        {
+          "type": 71,
+          "chain_size": 1
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
           "type": 16,
           "player": 1,
           "spe_count": 0,
           "forced": false,
-          "hint_timing": 128,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 72,
+          "chain_size": 1
+        },
+        {
+          "type": 76,
+          "chain_size": 1
+        },
+        {
+          "type": 73,
+          "chain_size": 1
+        },
+        {
+          "type": 74
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
           "hint_timing_other": 0,
           "selects": []
         },
@@ -557,7 +647,7 @@
           "spe_count": 0,
           "forced": false,
           "hint_timing": 0,
-          "hint_timing_other": 128,
+          "hint_timing_other": 0,
           "selects": []
         },
         {
@@ -599,9 +689,10 @@
         "bothHands": true,
         "ownMode": true,
         "originalNormal": false,
-        "followupNormal": true
+        "followupNormal": true,
+        "secondLink": false
       },
-      "failure": "Oceanica native opponent Hand summon\n\nfalse !== true\n",
+      "failure": null,
       "accepted": true,
       "addonOffers": 1,
       "modeOffers": 1,
@@ -989,6 +1080,70 @@
           "hint": "2143057458"
         },
         {
+          "type": 73,
+          "chain_size": 1
+        },
+        {
+          "type": 74
+        },
+        {
+          "type": 2,
+          "hint_type": 3,
+          "player": 1,
+          "hint": "900009512"
+        },
+        {
+          "type": 18,
+          "player": 1,
+          "count": 1,
+          "field_mask": 4294967265
+        },
+        {
+          "type": 50,
+          "card": 900009512,
+          "from": {
+            "controller": 1,
+            "location": 2,
+            "sequence": 0,
+            "position": 10
+          },
+          "to": {
+            "controller": 1,
+            "location": 4,
+            "sequence": 1,
+            "position": 1
+          }
+        },
+        {
+          "type": 62,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 63
+        },
+        {
           "type": 14,
           "player": 1,
           "options": [
@@ -1016,27 +1171,13 @@
           "max": 1,
           "selects": [
             {
-              "code": 900009512,
+              "code": 900009847,
               "controller": 1,
               "location": 2,
               "sequence": 0,
               "position": 10
-            },
-            {
-              "code": 900009847,
-              "controller": 1,
-              "location": 2,
-              "sequence": 1,
-              "position": 10
             }
           ]
-        },
-        {
-          "type": 73,
-          "chain_size": 1
-        },
-        {
-          "type": 74
         },
         {
           "type": 2,
@@ -1048,7 +1189,7 @@
           "type": 18,
           "player": 1,
           "count": 1,
-          "field_mask": 4294967265
+          "field_mask": 4294967267
         },
         {
           "type": 50,
@@ -1056,13 +1197,13 @@
           "from": {
             "controller": 1,
             "location": 2,
-            "sequence": 1,
+            "sequence": 0,
             "position": 10
           },
           "to": {
             "controller": 1,
             "location": 4,
-            "sequence": 1,
+            "sequence": 2,
             "position": 1
           }
         },
@@ -1071,7 +1212,7 @@
           "code": 900009847,
           "controller": 1,
           "location": 4,
-          "sequence": 1,
+          "sequence": 2,
           "position": 1
         },
         {
@@ -1096,11 +1237,89 @@
           "type": 61
         },
         {
+          "type": 12,
+          "player": 1,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "description": "221"
+        },
+        {
+          "type": 70,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "triggering_controller": 1,
+          "triggering_location": 4,
+          "triggering_sequence": 1,
+          "description": "0",
+          "chain_size": 1
+        },
+        {
+          "type": 71,
+          "chain_size": 1
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
           "type": 16,
           "player": 1,
           "spe_count": 0,
           "forced": false,
-          "hint_timing": 64,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 72,
+          "chain_size": 1
+        },
+        {
+          "type": 76,
+          "chain_size": 1
+        },
+        {
+          "type": 73,
+          "chain_size": 1
+        },
+        {
+          "type": 74
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
           "hint_timing_other": 0,
           "selects": []
         },
@@ -1110,7 +1329,7 @@
           "spe_count": 0,
           "forced": false,
           "hint_timing": 0,
-          "hint_timing_other": 64,
+          "hint_timing_other": 0,
           "selects": []
         },
         {
@@ -1152,7 +1371,8 @@
         "bothHands": true,
         "ownMode": true,
         "originalNormal": true,
-        "followupNormal": false
+        "followupNormal": false,
+        "secondLink": false
       },
       "failure": null,
       "accepted": true,
@@ -1542,6 +1762,70 @@
           "hint": "2143057458"
         },
         {
+          "type": 73,
+          "chain_size": 1
+        },
+        {
+          "type": 74
+        },
+        {
+          "type": 2,
+          "hint_type": 3,
+          "player": 1,
+          "hint": "900009512"
+        },
+        {
+          "type": 18,
+          "player": 1,
+          "count": 1,
+          "field_mask": 4294967265
+        },
+        {
+          "type": 50,
+          "card": 900009512,
+          "from": {
+            "controller": 1,
+            "location": 2,
+            "sequence": 0,
+            "position": 10
+          },
+          "to": {
+            "controller": 1,
+            "location": 4,
+            "sequence": 1,
+            "position": 1
+          }
+        },
+        {
+          "type": 60,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 61
+        },
+        {
           "type": 14,
           "player": 1,
           "options": [
@@ -1569,17 +1853,10 @@
           "max": 1,
           "selects": [
             {
-              "code": 900009512,
-              "controller": 1,
-              "location": 2,
-              "sequence": 0,
-              "position": 10
-            },
-            {
               "code": 900009847,
               "controller": 1,
               "location": 2,
-              "sequence": 1,
+              "sequence": 0,
               "position": 10
             }
           ]
@@ -1594,57 +1871,11 @@
           "type": 18,
           "player": 1,
           "count": 1,
-          "field_mask": 4294967265
-        },
-        {
-          "type": 50,
-          "card": 900009847,
-          "from": {
-            "controller": 1,
-            "location": 2,
-            "sequence": 1,
-            "position": 10
-          },
-          "to": {
-            "controller": 1,
-            "location": 4,
-            "sequence": 1,
-            "position": 1
-          }
-        },
-        {
-          "type": 62,
-          "code": 900009847,
-          "controller": 1,
-          "location": 4,
-          "sequence": 1,
-          "position": 1
-        },
-        {
-          "type": 63
-        },
-        {
-          "type": 73,
-          "chain_size": 1
-        },
-        {
-          "type": 74
-        },
-        {
-          "type": 2,
-          "hint_type": 3,
-          "player": 1,
-          "hint": "900009512"
-        },
-        {
-          "type": 18,
-          "player": 1,
-          "count": 1,
           "field_mask": 4294967267
         },
         {
           "type": 50,
-          "card": 900009512,
+          "card": 900009847,
           "from": {
             "controller": 1,
             "location": 2,
@@ -1659,8 +1890,8 @@
           }
         },
         {
-          "type": 60,
-          "code": 900009512,
+          "type": 62,
+          "code": 900009847,
           "controller": 1,
           "location": 4,
           "sequence": 2,
@@ -1685,14 +1916,92 @@
           "selects": []
         },
         {
-          "type": 61
+          "type": 63
+        },
+        {
+          "type": 12,
+          "player": 1,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "description": "221"
+        },
+        {
+          "type": 70,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "triggering_controller": 1,
+          "triggering_location": 4,
+          "triggering_sequence": 1,
+          "description": "0",
+          "chain_size": 1
+        },
+        {
+          "type": 71,
+          "chain_size": 1
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
         },
         {
           "type": 16,
           "player": 1,
           "spe_count": 0,
           "forced": false,
-          "hint_timing": 64,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 72,
+          "chain_size": 1
+        },
+        {
+          "type": 76,
+          "chain_size": 1
+        },
+        {
+          "type": 73,
+          "chain_size": 1
+        },
+        {
+          "type": 74
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
           "hint_timing_other": 0,
           "selects": []
         },
@@ -1702,7 +2011,7 @@
           "spe_count": 0,
           "forced": false,
           "hint_timing": 0,
-          "hint_timing_other": 64,
+          "hint_timing_other": 0,
           "selects": []
         },
         {
@@ -1744,9 +2053,10 @@
         "bothHands": true,
         "ownMode": true,
         "originalNormal": true,
-        "followupNormal": true
+        "followupNormal": true,
+        "secondLink": false
       },
-      "failure": "Oceanica native opponent Hand summon\n\nfalse !== true\n",
+      "failure": null,
       "accepted": true,
       "addonOffers": 1,
       "modeOffers": 1,
@@ -2134,49 +2444,6 @@
           "hint": "2143057458"
         },
         {
-          "type": 14,
-          "player": 1,
-          "options": [
-            "1151",
-            "1152"
-          ]
-        },
-        {
-          "type": 2,
-          "hint_type": 4,
-          "player": 1,
-          "hint": "1151"
-        },
-        {
-          "type": 2,
-          "hint_type": 3,
-          "player": 1,
-          "hint": "508"
-        },
-        {
-          "type": 15,
-          "player": 1,
-          "can_cancel": false,
-          "min": 1,
-          "max": 1,
-          "selects": [
-            {
-              "code": 900009512,
-              "controller": 1,
-              "location": 2,
-              "sequence": 0,
-              "position": 10
-            },
-            {
-              "code": 900009847,
-              "controller": 1,
-              "location": 2,
-              "sequence": 1,
-              "position": 10
-            }
-          ]
-        },
-        {
           "type": 73,
           "chain_size": 1
         },
@@ -2187,7 +2454,7 @@
           "type": 2,
           "hint_type": 3,
           "player": 1,
-          "hint": "900009847"
+          "hint": "900009512"
         },
         {
           "type": 18,
@@ -2197,11 +2464,11 @@
         },
         {
           "type": 50,
-          "card": 900009847,
+          "card": 900009512,
           "from": {
             "controller": 1,
             "location": 2,
-            "sequence": 1,
+            "sequence": 0,
             "position": 10
           },
           "to": {
@@ -2213,7 +2480,7 @@
         },
         {
           "type": 60,
-          "code": 900009847,
+          "code": 900009512,
           "controller": 1,
           "location": 4,
           "sequence": 1,
@@ -2241,11 +2508,83 @@
           "type": 61
         },
         {
+          "type": 14,
+          "player": 1,
+          "options": [
+            "1151",
+            "1152"
+          ]
+        },
+        {
+          "type": 2,
+          "hint_type": 4,
+          "player": 1,
+          "hint": "1151"
+        },
+        {
+          "type": 2,
+          "hint_type": 3,
+          "player": 1,
+          "hint": "508"
+        },
+        {
+          "type": 15,
+          "player": 1,
+          "can_cancel": false,
+          "min": 1,
+          "max": 1,
+          "selects": [
+            {
+              "code": 900009847,
+              "controller": 1,
+              "location": 2,
+              "sequence": 0,
+              "position": 10
+            }
+          ]
+        },
+        {
+          "type": 2,
+          "hint_type": 3,
+          "player": 1,
+          "hint": "900009847"
+        },
+        {
+          "type": 18,
+          "player": 1,
+          "count": 1,
+          "field_mask": 4294967267
+        },
+        {
+          "type": 50,
+          "card": 900009847,
+          "from": {
+            "controller": 1,
+            "location": 2,
+            "sequence": 0,
+            "position": 10
+          },
+          "to": {
+            "controller": 1,
+            "location": 4,
+            "sequence": 2,
+            "position": 1
+          }
+        },
+        {
+          "type": 60,
+          "code": 900009847,
+          "controller": 1,
+          "location": 4,
+          "sequence": 2,
+          "position": 1
+        },
+        {
           "type": 16,
           "player": 1,
           "spe_count": 0,
           "forced": false,
-          "hint_timing": 64,
+          "hint_timing": 0,
           "hint_timing_other": 0,
           "selects": []
         },
@@ -2255,7 +2594,106 @@
           "spe_count": 0,
           "forced": false,
           "hint_timing": 0,
-          "hint_timing_other": 64,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 61
+        },
+        {
+          "type": 12,
+          "player": 1,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "description": "221"
+        },
+        {
+          "type": 70,
+          "code": 900009512,
+          "controller": 1,
+          "location": 4,
+          "sequence": 1,
+          "position": 1,
+          "triggering_controller": 1,
+          "triggering_location": 4,
+          "triggering_sequence": 1,
+          "description": "0",
+          "chain_size": 1
+        },
+        {
+          "type": 71,
+          "chain_size": 1
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 72,
+          "chain_size": 1
+        },
+        {
+          "type": 76,
+          "chain_size": 1
+        },
+        {
+          "type": 73,
+          "chain_size": 1
+        },
+        {
+          "type": 74
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 32768,
+          "hint_timing_other": 32768,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 1,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
+          "selects": []
+        },
+        {
+          "type": 16,
+          "player": 0,
+          "spe_count": 0,
+          "forced": false,
+          "hint_timing": 0,
+          "hint_timing_other": 0,
           "selects": []
         },
         {

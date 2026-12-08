@@ -50,9 +50,14 @@ function s.spfilter(c,e,tp)
 		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.spfilter),tp,
-			LOCATION_HAND+LOCATION_GRAVE,0,1,nil,e,tp) end
+	if chk==0 then
+		if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return false end
+		local c=e:GetHandler()
+		if Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.spfilter),tp,
+			LOCATION_HAND+LOCATION_GRAVE,0,1,c,e,tp) then return true end
+		return c:IsLocation(LOCATION_HAND) and c:IsAbleToGraveAsCost()
+			and not Duel.IsPlayerAffectedByEffect(tp,EFFECT_NECRO_VALLEY) and s.spfilter(c,e,tp)
+	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_GRAVE)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)

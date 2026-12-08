@@ -26,8 +26,8 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 function s.linkfilter(c) return c:IsFaceup() and c:IsSetCard(SET_SCARSTECH) and c:IsType(TYPE_LINK) end
-function s.chainop(e,tp,eg,ep,ev)
-	if ev<3 then return end
+function s.chainop(e,tp,eg,ep,ev,re)
+	if ev<3 or not re:IsHasType(EFFECT_TYPE_ACTIVATE) then return end
 	for p=0,1 do if Duel.IsExistingMatchingCard(s.linkfilter,p,LOCATION_MZONE,0,1,nil) then Duel.RegisterFlagEffect(p,id,RESET_PHASE+PHASE_END,0,1) end end
 end
 function s.handcon(e)

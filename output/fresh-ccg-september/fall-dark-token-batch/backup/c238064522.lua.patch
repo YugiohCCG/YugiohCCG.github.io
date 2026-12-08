@@ -1,0 +1,45 @@
+--- source/c238064522.lua
++++ candidate/c238064522.lua
+@@ -41,10 +41,17 @@
+ 	end
+ end
+ s.listed_series={0x21fc}
++function s.cantoken(tp,lv)
++	return Duel.IsPlayerCanSpecialSummonMonster(tp,id+1,0x21fc,TYPES_TOKEN_MONSTER,1000,1000,lv,RACE_WINDBEAST,ATTRIBUTE_WIND)
++end
+ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
+ 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+-		and Duel.IsPlayerCanSpecialSummonMonster(tp,id+1,0x21fc,TYPES_TOKEN_MONSTER,1000,1000,4,RACE_WINDBEAST,ATTRIBUTE_WIND) end
+-	local lv=Duel.AnnounceNumber(tp,4,6)
++		and (s.cantoken(tp,4) or s.cantoken(tp,6)) end
++	local levels={}
++	for _,lv in ipairs({4,6}) do
++		if s.cantoken(tp,lv) then table.insert(levels,lv) end
++	end
++	local lv=Duel.AnnounceNumber(tp,table.unpack(levels))
+ 	e:SetLabel(lv)
+ 	Duel.SetOperationInfo(0,CATEGORY_TOKEN,nil,1,tp,0)
+ 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,0)
+@@ -52,15 +59,15 @@
+ function s.activate(e,tp,eg,ep,ev,re,r,rp)
+ 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+ 	local lv=e:GetLabel()
+-	if not Duel.IsPlayerCanSpecialSummonMonster(tp,id+1,0x21fc,TYPES_TOKEN_MONSTER,1000,1000,lv,RACE_WINDBEAST,ATTRIBUTE_WIND) then return end
++	if not s.cantoken(tp,lv) then return end
+ 	local token=Duel.CreateToken(tp,id+1)
++	local e1=Effect.CreateEffect(e:GetHandler())
++	e1:SetType(EFFECT_TYPE_SINGLE)
++	e1:SetCode(EFFECT_CHANGE_LEVEL)
++	e1:SetValue(lv)
++	e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
++	token:RegisterEffect(e1,true)
+ 	if Duel.SpecialSummonStep(token,0,tp,tp,false,false,POS_FACEUP) then
+-		local e1=Effect.CreateEffect(e:GetHandler())
+-		e1:SetType(EFFECT_TYPE_SINGLE)
+-		e1:SetCode(EFFECT_CHANGE_LEVEL)
+-		e1:SetValue(lv)
+-		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+-		token:RegisterEffect(e1,true)
+ 		
+ 		if Duel.GetFlagEffect(tp,231273040)>=3 then
+ 			local qp_ct = Duel.GetFlagEffect(tp,238064522)

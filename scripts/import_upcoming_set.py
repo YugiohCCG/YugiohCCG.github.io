@@ -159,13 +159,13 @@ CARD_TYPE_OVERRIDES = {
 }
 
 LINK_ARROW_OVERRIDES = {
-    "Galatea-2, the Orcust Divider": ["TL", "TR", "BR"],
-    "Ganan, the Scarstech City": ["T", "L", "R", "BR"],
-    "Glitchling Hexatron": ["L", "BL", "B"],
+    "Galatea-2, the Orcust Divider": ["TR", "BL", "BR"],
+    "Ganan, the Scarstech City": ["TR", "L", "R", "B"],
+    "Glitchling Hexatron": ["TL", "T", "L"],
     "Glitchling Octron": ["L", "R"],
     "Grayseer, the Grayscale Spy": ["L", "BR"],
     "Grayterror, the Grayscale Beast": ["L", "R", "BL", "BR"],
-    "Qerets, the Scarstech Mother Ship": ["T", "R", "BL", "B", "BR"],
+    "Qerets, the Scarstech Mother Ship": ["TL", "T", "TR", "R", "B"],
 }
 
 SCALE_OVERRIDES = {

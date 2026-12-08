@@ -1,0 +1,49 @@
+(node:13092) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS Dragon responds to a card at CL2
+FAIL Dragon excludes non-Scarstech effect at CL2: Card/effect trigger scope
+
+true !== false
+
+PASS Dragon responds to a Scarstech effect at CL1
+PASS Dragon excludes a non-Scarstech card at CL1
+PASS Beacon responds to a card at CL3 from Hand
+FAIL Beacon excludes monster effect at CL3 from Hand: Card/effect trigger scope
+
+true !== false
+
+PASS Beacon responds to a card at CL3 from GY
+FAIL Beacon excludes monster effect at CL3 from GY: Card/effect trigger scope
+
+true !== false
+
+PASS Circuit wins on card activation at CL20
+FAIL Circuit excludes effect activation at CL20: Circuit victory
+
+0 !== undefined
+
+PASS Crawler responds to a card at CL5 from GY
+FAIL Crawler excludes monster effect at CL5: Card/effect trigger scope
+
+true !== false
+
+PASS Invasion Set-turn permission follows card activation
+FAIL Invasion Set-turn permission excludes monster effect: Card/effect trigger scope
+
+true !== false
+
+PASS Deployment Hand permission follows card activation
+FAIL Deployment Hand permission excludes monster effect: Card/effect trigger scope
+
+true !== false
+
+PASS Blaster Hand permission follows card activation
+FAIL Blaster Hand permission excludes monster effect: Card/effect trigger scope
+
+true !== false
+
+PASS Invasion Hand permission follows card activation
+FAIL Invasion Hand permission excludes monster effect: Card/effect trigger scope
+
+true !== false
+

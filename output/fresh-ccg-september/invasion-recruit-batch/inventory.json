@@ -1,0 +1,260 @@
+{
+  "scripts": 704,
+  "candidates": [
+    {
+      "script": "c211699737.lua",
+      "name": "Myutant Amalgamate",
+      "pairs": [
+        [
+          "s.cpcost",
+          "s.cptg"
+        ]
+      ],
+      "targets": {
+        "s.cptg": "if chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_TOGRAVE,e:GetLabelObject(),1,tp,LOCATION_DECK)\n\tDuel.SetOperationInfo(0,CATEGORY_REMOVE,nil,1,tp,LOCATION_DECK)\nend"
+      }
+    },
+    {
+      "script": "c211964444.lua",
+      "name": "Priestess of Nephthys",
+      "pairs": [
+        [
+          "s.descost",
+          "s.destg"
+        ]
+      ],
+      "targets": {
+        "s.destg": "if chk==0 then return true end\n\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,e:GetLabelObject(),1,tp,LOCATION_DECK)\nend"
+      }
+    },
+    {
+      "script": "c224800873.lua",
+      "name": "Hallo-Ween! Basket of Treats",
+      "pairs": [
+        [
+          "s.spcost",
+          "s.sptg"
+        ]
+      ],
+      "targets": {
+        "s.sptg": "if chk==0 then return e:GetLabel()>0 end\n\tlocal loc=e:GetLabel()==1 and (LOCATION_DECK+LOCATION_GRAVE) or (LOCATION_DECK+LOCATION_HAND)\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,loc)\nend"
+      }
+    },
+    {
+      "script": "c224811863.lua",
+      "name": "Shaman of Fire",
+      "pairs": [
+        [
+          "s.copycost",
+          "s.copytg"
+        ]
+      ],
+      "targets": {
+        "s.copytg": "if chk==0 then return true end\n\tlocal tc=e:GetLabelObject()\n\tlocal te,ceg,cep,cev,cre,cr,crp=tc:CheckActivateEffect(true,true,true)\n\tif not te then return end\n\te:SetCategory(te:GetCategory())\n\te:SetProperty(te:GetProperty())\n\te:SetLabel(te:GetLabel())\n\te:SetLabelObject(te:GetLabelObject())\n\tlocal tg=te:GetTarget()\n\tif tg then tg(e,tp,ceg,cep,cev,cre,cr,crp,1) end\n\tte:SetLabel(e:GetLabel())\n\tte:SetLabelObject(e:GetLabelObject())\n\te:SetLabelObject(te)\n\tDuel.ClearOperationInfo(0)\nend"
+      }
+    },
+    {
+      "script": "c234599395.lua",
+      "name": "Melville the Crewal Vessel",
+      "pairs": [
+        [
+          "s.excost",
+          "s.extg"
+        ]
+      ],
+      "targets": {
+        "s.extg": "if chk==0 then return Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)>=e:GetLabel() end\nend"
+      }
+    },
+    {
+      "script": "c236818346.lua",
+      "name": "Wicked Puppeteer, Orchis",
+      "pairs": [
+        [
+          "s.tkcost",
+          "s.tktg"
+        ]
+      ],
+      "targets": {
+        "s.tktg": "if chk==0 then return s.canpay(tp,3) or s.canpay(tp,6) end\n\tlocal ct=e:GetLabel()\n\tDuel.SetOperationInfo(0,CATEGORY_TOKEN,nil,ct,tp,0)\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,ct,tp,0)\nend"
+      }
+    },
+    {
+      "script": "c244009988.lua",
+      "name": "Scarstech Invasion",
+      "pairs": [
+        [
+          "s.cost",
+          "s.target"
+        ]
+      ],
+      "targets": {
+        "s.target": "if chk==0 then\n\t\tif e:GetLabel()==0 then return true end\n\t\tlocal g=Duel.GetMatchingGroup(s.spfilter,tp,LOCATION_DECK,0,nil,e,tp)\n\t\tlocal ft=math.min(#g,Duel.GetLocationCount(tp,LOCATION_MZONE))\n\t\treturn ft>0 and g:CheckSubGroup(s.sumcheck,1,ft,e,tp,e:GetLabel())\n\tend\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)\nend"
+      }
+    },
+    {
+      "script": "c244408495.lua",
+      "name": "Stained Scioness Silia",
+      "pairs": [
+        [
+          "s.thcost",
+          "s.thtg"
+        ]
+      ],
+      "targets": {
+        "s.thtg": "if chk==0 then return true end\n\tlocal g=e:GetLabelObject()\n\tDuel.SetOperationInfo(0,CATEGORY_TOHAND,g,1,tp,LOCATION_GRAVE)\nend"
+      }
+    },
+    {
+      "script": "c246524183.lua",
+      "name": "Protogenesis",
+      "pairs": [
+        [
+          "s.revcost",
+          "s.target"
+        ]
+      ],
+      "targets": {
+        "s.target": "if chk==0 then return true end\n\tlocal tc=e:GetLabelObject()\n\tif s.nsfilter(tc) then\n\t\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,tc,1,tp,tc:GetLocation())\n\telse\n\t\tDuel.SetOperationInfo(0,CATEGORY_REMOVE,tc,1,tp,tc:GetLocation())\n\tend\nend"
+      }
+    },
+    {
+      "script": "c252210718.lua",
+      "name": "King of Aldrez",
+      "pairs": [
+        [
+          "s.spcost",
+          "s.sptg"
+        ]
+      ],
+      "targets": {
+        "s.sptg": "if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0\n\t\tand Duel.IsExistingMatchingCard(aux.NecroValleyFilter(s.spfilter),tp,LOCATION_HAND+LOCATION_GRAVE,0,1,nil,e,tp) end\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_GRAVE)\n\tif e:GetLabel()==1 then\n\t\tlocal g=Duel.GetMatchingGroup(Card.IsDestructable,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil)\n\t\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)\n\tend\nend"
+      }
+    },
+    {
+      "script": "c259072745.lua",
+      "name": "Bhodi, the Corrupted Halloween Tree",
+      "pairs": [
+        [
+          "s.eqcost",
+          "s.eqtg"
+        ]
+      ],
+      "targets": {
+        "s.eqtg": "if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0 end\n\tDuel.SetOperationInfo(0,CATEGORY_EQUIP,e:GetLabelObject(),1,0,0)\nend"
+      }
+    },
+    {
+      "script": "c259193076.lua",
+      "name": "Eclipse Observer Baleygr",
+      "pairs": [
+        [
+          "s.cpcost",
+          "s.cptg"
+        ]
+      ],
+      "targets": {
+        "s.cptg": "if chk==0 then return true end\n\tlocal te=e:GetLabelObject()\n\tlocal args=s.copy_args and s.copy_args[e]\n\tif not te or not args then return end\n\te:SetLabelObject(nil)\n\tlocal tg=te:GetTarget()\n\tif tg then tg(e,tp,args[1],args[2],args[3],args[4],args[5],args[6],1) end\n\tte:SetLabelObject(e:GetLabelObject())\n\te:SetLabelObject(te)\n\tDuel.ClearOperationInfo(0)\nend"
+      }
+    },
+    {
+      "script": "c259203522.lua",
+      "name": "Grayscale Awakening: Eclipse!",
+      "pairs": [
+        [
+          "s.effcost",
+          "s.efftg"
+        ]
+      ],
+      "targets": {
+        "s.efftg": "local opt=e:GetLabel()\n\tif chkc then return opt==1 and chkc:IsControler(tp) and chkc:IsLocation(LOCATION_GRAVE)\n\t\tand aux.NecroValleyFilter(s.setfilter)(chkc) end\n\tif chk==0 then\n\t\tlocal can1=Duel.IsPlayerCanDraw(tp,1) and Duel.IsExistingMatchingCard(s.graycostfilter,tp,LOCATION_HAND,0,1,nil)\n\t\tlocal can2=Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and Duel.IsExistingTarget(aux.NecroValleyFilter(s.setfilter),tp,LOCATION_GRAVE,0,1,nil) and Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,nil)\n\t\treturn can1 or can2\n\tend\n\tif opt==0 then\n\t\tDuel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)\n\telse\n\t\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)\n\t\tlocal g=Duel.SelectTarget(tp,aux.NecroValleyFilter(s.setfilter),tp,LOCATION_GRAVE,0,1,1,nil)\n\t\tDuel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,g,1,tp,LOCATION_GRAVE)\n\tend\nend"
+      }
+    },
+    {
+      "script": "c259253032.lua",
+      "name": "Glitchling Hexatron",
+      "pairs": [
+        [
+          "s.ctcost",
+          "s.cttg"
+        ]
+      ],
+      "targets": {
+        "s.cttg": "if chk==0 then return Duel.IsExistingMatchingCard(s.ownfilter,tp,LOCATION_ONFIELD,0,1,nil) end\n\tDuel.RegisterFlagEffect(tp,id,RESET_PHASE+PHASE_END,0,1)\n\tDuel.SetOperationInfo(0,CATEGORY_DESTROY,nil,1,tp,LOCATION_ONFIELD)\n\tDuel.SetOperationInfo(0,CATEGORY_DISABLE,e:GetLabelObject(),1,0,0)\nend"
+      }
+    },
+    {
+      "script": "c259269774.lua",
+      "name": "Harpie Lady Sisters - Phoenix Formation",
+      "pairs": [
+        [
+          "s.spcost",
+          "s.sptg"
+        ]
+      ],
+      "targets": {
+        "s.sptg": "local ct=e:GetLabel()\n\tif chkc then return false end\n\tif chk==0 then return true end\n\tDuel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)\n\tlocal g=Duel.SelectTarget(tp,aux.NecroValleyFilter(s.spfilter),tp,LOCATION_GRAVE,0,ct,ct,nil,e,tp)\n\tDuel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,#g,tp,LOCATION_GRAVE)\n\te:SetLabel(#g)\nend"
+      }
+    },
+    {
+      "script": "c259296151.lua",
+      "name": "Aerocat Blast Fist",
+      "pairs": [
+        [
+          "s.cost",
+          "s.tg"
+        ]
+      ],
+      "targets": {
+        "s.tg": "local n=e:GetLabel() if chk==0 then return Duel.GetMatchingGroupCount(s.df,tp,0,LOCATION_MZONE,nil)>=n end Duel.SetOperationInfo(0,CATEGORY_DESTROY,nil,n,1-tp,LOCATION_MZONE) end"
+      }
+    },
+    {
+      "script": "c259519336.lua",
+      "name": "Volt, the Ohmenchanic Chocker",
+      "pairs": [
+        [
+          "s.effcost1",
+          "s.efftg1"
+        ]
+      ],
+      "targets": {
+        "s.efftg1": "if chk==0 then return true end\n\tlocal ct=e:GetLabel()\n\tDuel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,ct*300)\nend"
+      }
+    },
+    {
+      "script": "c259792415.lua",
+      "name": "The Intergalataxian",
+      "pairs": [
+        [
+          "s.cpcost",
+          "s.cptg"
+        ]
+      ],
+      "targets": {
+        "s.cptg": "if chk==0 then return true end local te=e:GetLabelObject(); if not te then return end e:SetProperty(te:GetProperty()); local tg=te:GetTarget(); if tg then tg(e,tp,eg,ep,ev,re,r,rp,1) end; te:SetLabelObject(e:GetLabelObject()); e:SetLabelObject(te); Duel.ClearOperationInfo(0) end"
+      }
+    },
+    {
+      "script": "c259935441.lua",
+      "name": "Dinomorphia Hideout",
+      "pairs": [
+        [
+          "s.cpcost",
+          "s.cptg"
+        ]
+      ],
+      "targets": {
+        "s.cptg": "if chk==0 then return true end local te=e:GetLabelObject(); if not te then return end e:SetProperty(te:GetProperty()); local tg=te:GetTarget(); if tg then tg(e,tp,eg,ep,ev,re,r,rp,1) end; te:SetLabelObject(e:GetLabelObject()); e:SetLabelObject(te); Duel.ClearOperationInfo(0) end"
+      }
+    }
+  ],
+  "review": "19 paired named cost/target callbacks use label state. Four check the cost label at chk==0 without setting it during cost validation. The other 15 validate without numeric cost label, or only read it after payment.",
+  "confirmed_installed": [
+    "c224800873.lua",
+    "c234599395.lua",
+    "c244009988.lua",
+    "c259296151.lua"
+  ],
+  "verification": "Actual installed baselines exposed the four label-dependent activation gates. The cost callbacks independently establish feasibility for current resources. Candidates remove only the stale target-time feasibility check, preserving use of the paid label for resolution."
+}

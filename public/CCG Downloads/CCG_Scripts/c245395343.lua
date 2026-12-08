@@ -1,6 +1,7 @@
 local s,id=GetID()
 local STRING_ID=133395343
 local SET_GALACTICA=0x9c9
+local BANISH_COST_LIMIT=id+100
 function s.initial_effect(c)
 	local e1=Effect.CreateEffect(c) e1:SetDescription(aux.Stringid(STRING_ID,0)) e1:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON) e1:SetType(EFFECT_TYPE_ACTIVATE) e1:SetCode(EVENT_FREE_CHAIN) e1:SetCountLimit(1) e1:SetCost(s.cost) e1:SetTarget(s.fustg) e1:SetOperation(s.fusop) c:RegisterEffect(e1)
 	local e2=Effect.CreateEffect(c) e2:SetDescription(aux.Stringid(STRING_ID,1)) e2:SetCategory(CATEGORY_TOHAND) e2:SetType(EFFECT_TYPE_IGNITION) e2:SetRange(LOCATION_REMOVED) e2:SetCountLimit(1,id) e2:SetCondition(s.thcon) e2:SetTarget(s.thtg) e2:SetOperation(s.thop) c:RegisterEffect(e2)
@@ -20,12 +21,14 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local mg=Duel.GetMatchingGroup(s.matfilter,tp,LOCATION_REMOVED,0,nil)
 	local current=s.hasfusion(e,tp,mg)
 	local filter=current and s.costfilter or s.enablesfusion
-	if chk==0 then return current or Duel.IsExistingMatchingCard(s.enablesfusion,tp,LOCATION_MZONE,0,1,nil,e,tp,mg) end
-	if Duel.IsExistingMatchingCard(filter,tp,LOCATION_MZONE,0,1,nil,e,tp,mg)
+	if chk==0 then return current or (Duel.GetFlagEffect(tp,BANISH_COST_LIMIT)==0 and Duel.IsExistingMatchingCard(s.enablesfusion,tp,LOCATION_MZONE,0,1,nil,e,tp,mg)) end
+	if Duel.GetFlagEffect(tp,BANISH_COST_LIMIT)==0 and Duel.IsExistingMatchingCard(filter,tp,LOCATION_MZONE,0,1,nil,e,tp,mg)
 		and (not current or Duel.SelectYesNo(tp,aux.Stringid(STRING_ID,2))) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
 		local tc=Duel.SelectMatchingCard(tp,filter,tp,LOCATION_MZONE,0,1,1,nil,e,tp,mg):GetFirst()
-		if tc then Duel.Remove(tc,POS_FACEUP,REASON_COST) end
+		if tc and Duel.Remove(tc,POS_FACEUP,REASON_COST)>0 then
+			Duel.RegisterFlagEffect(tp,BANISH_COST_LIMIT,RESET_PHASE+PHASE_END,0,1)
+		end
 	end
 end
 function s.fustg(e,tp,eg,ep,ev,re,r,rp,chk)

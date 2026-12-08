@@ -20,7 +20,7 @@ import CardTile from "../components/CardTile";
 import usePageMeta from "../hooks/usePageMeta";
 
 export default function Cards() {
-  usePageMeta("Card Database", "Search and browse the complete Yu-Gi-Oh! CCG custom card database.");
+  usePageMeta();
   const { cards, loading, error } = useCards({
     includeTCG: false,
     includeCustom: true,

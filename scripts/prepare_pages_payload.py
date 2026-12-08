@@ -1,7 +1,7 @@
 """Prepare the Pages build while retaining all release archives in the repository."""
 from pathlib import Path
 import json
-import shutil
+from render_search_pages import render_search_pages
 
 ROOT=Path(__file__).resolve().parents[1]
 MAX_PAGES_BYTES=1_000_000_000
@@ -18,7 +18,7 @@ def prepare_pages_payload(dist: Path, manifest: dict) -> tuple[int,int]:
                 raise ValueError('Archive is outside the Pages build')
             path.unlink()
             removed+=1
-    shutil.copyfile(dist/'index.html',dist/'404.html')
+    render_search_pages(dist)
     size=sum(path.stat().st_size for path in dist.rglob('*') if path.is_file())
     if size>MAX_PAGES_BYTES:
         raise ValueError(f'Pages build exceeds 1 GB: {size} bytes')

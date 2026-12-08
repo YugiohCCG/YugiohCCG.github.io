@@ -109,7 +109,7 @@ function ArtifactRow({ file }: { file: ReleaseArtifact }) {
 }
 
 export default function Downloads() {
-  usePageMeta("Downloads", "Download the verified Yu-Gi-Oh! CCG package for YGO Omega.");
+  usePageMeta();
   const [saved, setSaved] = useState(false);
   const { data: manifest, loading, error } = useRemoteJson<ReleaseManifest>("data/release-manifest.json");
   const grouped = useMemo(() => {
@@ -134,7 +134,7 @@ export default function Downloads() {
     <section className="downloads-hero anim-rise">
       <div className="downloads-hero-glow" aria-hidden="true" />
       <div className="downloads-hero-top">
-        <div><p className="downloads-eyebrow"><span /> Omega distribution</p><PrintTitle as="h1" caption="READY TO / PLAY">CCG Downloads</PrintTitle><p>Install every card, script, image, hologram, and format rule needed to play in YGO Omega.</p></div>
+        <div><p className="downloads-eyebrow"><span /> Omega distribution</p><PrintTitle as="h2" caption="READY TO / PLAY">Install the CCG add-on</PrintTitle><p>Install every card, script, image, hologram, and format rule needed to play in YGO Omega.</p></div>
         {manifest && <div className="downloads-release"><span>Current release</span><strong>{manifest.version}</strong><small>Updated {formatDate(manifest.released_at)}</small></div>}
       </div>
       {loading && <div className="downloads-notice" role="status">Loading the latest release…</div>}
@@ -156,6 +156,15 @@ export default function Downloads() {
         return <section className={`download-group is-${group}`} key={group}><header><div className="download-group-icon"><Icon name={detail.icon} /></div><div><h3>{detail.label}</h3><p>{detail.description}</p></div><span>{files.length} {files.length === 1 ? "file" : "parts"}</span></header><div className="download-group-files">{files.map((file) => <ArtifactRow key={file.path} file={file} />)}</div></section>;
       })}</div>
     </section>}
+
+    <section className="downloads-section">
+      <h2 className="font-display text-3xl">How to play custom Yu-Gi-Oh! cards in YGO Omega</h2>
+      <ol className="mt-3 list-decimal space-y-2 pl-5">
+        <li>Install YGO Omega on Windows.</li>
+        <li>Run the CCG add-on installer above, or follow the manual setup below.</li>
+        <li>Build or open a deck in the <Link className="underline" to="/deck-builder/">CCG deck builder</Link>, export it as a YDK file, then import it in Omega.</li>
+      </ol>
+    </section>
 
     <section className="downloads-section downloads-install-guide">
       <header className="downloads-section-head"><div><p className="downloads-eyebrow">Manual setup</p><PrintTitle as="h2" caption="PLAYER / GUIDE">Install in six steps</PrintTitle><p>Extract every numbered archive part, then place each component in its matching Omega folder.</p></div><span className="downloads-guide-badge">Default Windows paths</span></header>

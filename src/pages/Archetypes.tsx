@@ -19,7 +19,15 @@ export default function Archetypes() {
   const groups = [...consolidatedArchetypes, ...(standaloneCards.length ? [{ name: "Standalone & Generic", cardIds: standaloneCards.map((card) => card.passcode!), iconCardId: standaloneCards[0].passcode!, iconName: standaloneCards[0].name, iconImage: standaloneCards[0].image }] : [])].sort((a, b) => a.name.localeCompare(b.name));
   const selectedGroup = name ? groups.find((item) => item.name.toLowerCase() === name.toLowerCase()) ?? (standaloneLabels.has(name) ? groups.find((item) => item.name === "Standalone & Generic") : undefined) : undefined;
   const selectedName = selectedGroup?.name;
-  usePageMeta(selectedName ?? "Archetypes", selectedName ? `Browse every ${selectedName} CCG card and related support.` : "Browse every CCG archetype and named series.");
+  usePageMeta(selectedName ? {
+    title: selectedName + " Custom Yu-Gi-Oh! Cards | CCG",
+    description: "Browse " + selectedName + " cards and their effects in the Yu-Gi-Oh! Custom Card Game.",
+    path: "/archetypes/" + encodeURIComponent(selectedName),
+  } : name ? {
+    title: "Archetype not found | Yu-Gi-Oh! CCG",
+    description: "Browse the custom archetype library.",
+    index: false,
+  } : undefined);
 
   if (name && !selectedName) return <section className="card"><h1 className="font-display text-4xl">Archetype not found</h1><Link className="btn mt-4" to="/archetypes">Browse archetypes</Link></section>;
   if (selectedGroup) {

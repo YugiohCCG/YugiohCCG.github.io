@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto'),{pathToFileURL}=require('node:url'),{candidateCard}=require('./fresh_candidate_card.cjs');
-const ROOT=path.resolve(__dirname,'..'),boss=212684822,lab=900001210,filler=900001211,helper=900001212,helper2=process.argv.includes('--official')?Number(process.argv.find(a=>a.startsWith('--recipient='))?.split('=')[1]||15989522):900001213,helper3=900001214;
+const polemistis=process.argv.includes('--polemistis');
+const ROOT=path.resolve(__dirname,'..'),boss=polemistis?254065048:212684822,lab=900001210,filler=900001211,helper=900001212,helper2=process.argv.includes('--official')?Number(process.argv.find(a=>a.startsWith('--recipient='))?.split('=')[1]||15989522):900001213,helper3=900001214;
 async function main(){
  const mod=await import(pathToFileURL(path.join(path.dirname(require.resolve('@n1xx1/ocgcore-wasm')),'dist/index.js')).href);
  const {OcgMessageType:M,OcgResponseType:R,OcgLocation:L,OcgPosition:P,OcgProcessResult:S,SelectIdleCMDAction:A,OcgQueryFlags:Q}=mod;
@@ -8,15 +9,16 @@ async function main(){
  const control=['no-count','no-renewal'].find(c=>process.argv.includes('--'+c));
  for(const test of [{},{renewal:true},{send:true},{send:true,renewal:true}]){
  const logs=[],trace=[],base={alias:0,setcodes:[],type:17,level:2,attribute:1,race:1n,attack:100,defense:100,lscale:0,rscale:0,link_marker:0};
- const cards=new Map([[boss,candidateCard(boss)],[lab,{...base,code:lab,type:test.monster?33:test.trap?4:2,setcodes:test.wrongSet?[]:[0x27e9]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:65,attack:1000,setcodes:[]}],[helper3,{...base,code:helper3,type:2}]]);
+ const cards=new Map([[boss,candidateCard(boss)],[lab,{...base,code:lab,type:test.monster?33:test.trap?4:2,setcodes:test.wrongSet?[]:[polemistis?0x7398:0x27e9]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:65,attack:1000,setcodes:[]}],[helper3,{...base,code:helper3,type:2}]]);
  const reader=name=>{
  if(name==='c'+helper+'.lua')return `local s,id=GetID() function s.initial_effect(c) local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_ACTIVATE) e:SetCode(EVENT_FREE_CHAIN) e:SetOperation(function(e,tp) Duel.SpecialSummon(Duel.GetFirstMatchingCard(Card.IsCode,tp,${test.sourceGrave?'LOCATION_GRAVE':'LOCATION_EXTRA'},0,nil,${boss}),0,tp,tp,true,true,POS_FACEUP) end) c:RegisterEffect(e) end`;
  if(name==='c'+helper2+'.lua'&&!process.argv.includes('--official'))return `local s,id=GetID() s.material_setcode=${test.wrongMaterial?'0x8d':'0xbd'} function s.initial_effect(c) end`;
  if([lab,filler].some(c=>name==='c'+c+'.lua'))return 'local s,id=GetID() function s.initial_effect(c) end';if(name==='c0.lua')return '';
- const file=[path.join(ROOT,'public/CCG Downloads/CCG_Scripts',name),path.join(ROOT,'tmp/omega_scripts',name)].find(f=>fs.existsSync(f));assert(file,'Missing '+name);let lua=fs.readFileSync(file,'utf8');
+ const file=[process.env.CCG_OMEGA_SCRIPTS&&path.join(process.env.CCG_OMEGA_SCRIPTS,name),path.join(ROOT,'public/CCG Downloads/CCG_Scripts',name),path.join(ROOT,'tmp/omega_scripts',name)].find(f=>f&&fs.existsSync(f));assert(file,'Missing '+name);let lua=fs.readFileSync(file,'utf8');
  if(name==='c'+boss+'.lua'){
- if(control==='no-count')lua=lua.replace('e4:SetCountLimit(1,id)','do end');
- if(control==='no-renewal')lua=lua.replace('e4:SetCountLimit(1,id)','e4:SetCountLimit(1,id,2)');
+ const countEffect=polemistis?'e5':'e4';
+ if(control==='no-count')lua=lua.replace(countEffect+':SetCountLimit(1,id)','do end');
+ if(control==='no-renewal')lua=lua.replace(countEffect+':SetCountLimit(1,id)',countEffect+':SetCountLimit(1,id,2)');
  if(control==='any-set')lua=lua.replace('c:IsSetCard(SET_TAXIS) and c:IsType(TYPE_SPELL+TYPE_TRAP)','c:IsType(TYPE_SPELL+TYPE_TRAP)');
  if(control==='any-type')lua=lua.replace('c:IsSetCard(SET_TAXIS) and c:IsType(TYPE_SPELL+TYPE_TRAP)','c:IsSetCard(SET_TAXIS)');
  if(control==='no-search')lua=lua.replace('Duel.SendtoHand(tc,nil,REASON_EFFECT)>0','false').replace('Duel.SendtoGrave(tc,REASON_EFFECT)','do end');
@@ -34,6 +36,7 @@ async function main(){
  for(let step=0;step<260&&!done;step++){
  const state=core.duelProcess(duel),messages=core.duelGetMessage(duel);trace.push(...messages);for(const m of messages)if(m.type===M.NEW_TURN)turn++;if(logs.some(x=>x.type===0))throw Error(logs.map(x=>x.message).join('; '));assert(state!==S.END);if(state!==S.WAITING)continue;const p=messages.at(-1);
  if(p.type===M.SELECT_IDLECMD){
+ if(p.player!==0){core.duelSetResponse(duel,{type:R.SELECT_IDLECMD,action:A.TO_EP});continue;}
  if(!activated){const index=p.activates.findIndex(c=>c.code===helper);assert(index>=0,'Actual flip fixture');activated=true;core.duelSetResponse(duel,{type:R.SELECT_IDLECMD,action:A.SELECT_ACTIVATE,index});continue;}
  const destination=test.send?L.GRAVE:L.HAND;
  if(!second){assert.equal(query(destination).filter(c=>c.code===lab).length,1,'First search/send');second=true;}
@@ -51,7 +54,7 @@ async function main(){
  }assert(done,'Step limit');
  }catch(e){failure=e.message;}finally{core.destroyDuel(duel);}results.push({test,failure,trace,logs});console.log((failure?'FAIL':'PASS')+' '+JSON.stringify(test)+(failure?': '+failure:''));
  }
- fs.writeFileSync(path.join(ROOT,'output/fresh-ccg-september/ektelestis-search-count'+(process.argv.includes('--official')?'-official-'+helper2:'')+(control?'-'+control:'')+'.json'),JSON.stringify({scope:'Full Ektelestis/canonical metadata, actual helper SpecialSummon fromExtra/GY ignoring summon/revive conditions only in fixture. Native Taxis Spell/Trap Deck search/send routes/reasons. No production API adapters. Required tribute procedure, battle damage/sharedcount/native Omega open',recipient:process.argv.includes('--official')?helper2:null,control,script_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'public/CCG Downloads/CCG_Scripts/c'+boss+'.lua'))).digest('hex'),results},(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');if(results.some(r=>r.failure))process.exitCode=1;
+ fs.writeFileSync(path.join(ROOT,'output/fresh-ccg-september/ektelestis-search-count'+(process.argv.includes('--official')?'-official-'+helper2:'')+(control?'-'+control:'')+'.json'),JSON.stringify({scope:'Full Lua and canonical metadata. Fixture Special Summons from Extra Deck ignoring summon and revive restrictions. Actual Hand/GY results and shared limit. Native Omega open',recipient:process.argv.includes('--official')?helper2:null,control,script_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'public/CCG Downloads/CCG_Scripts/c'+boss+'.lua'))).digest('hex'),results},(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');if(results.some(r=>r.failure))process.exitCode=1;
 }main().catch(e=>{console.error(e);process.exitCode=1;});
 
 

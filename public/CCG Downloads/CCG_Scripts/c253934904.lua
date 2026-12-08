@@ -32,7 +32,7 @@ function s.spcost1(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.handfilter(c,e,tp) return c:IsSetCard(SET_SCARSTECH) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) end
 function s.sptg1(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.handfilter,tp,LOCATION_HAND,0,1,nil,e,tp) end
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.handfilter,tp,LOCATION_HAND,0,1,e:GetHandler(),e,tp) end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND)
 end
 function s.lowfilter(c,atk) return c:IsFaceup() and c:IsAttackBelow(atk-1) and c:IsDestructable() end

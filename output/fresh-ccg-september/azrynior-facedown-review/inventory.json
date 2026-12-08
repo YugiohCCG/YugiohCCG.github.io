@@ -1,0 +1,78 @@
+{
+  "scanned": 704,
+  "candidates": [
+    {
+      "script": "c215105971.lua",
+      "name": "Urphiel, the High Arckcestial",
+      "printed": "2+ Level 8 \"Arckcestial\" monsters\nOnce per turn, when a card or effect is activated, while you control another \"Arckcestial\" monster (Quick Effect): You can detach 1 material from this card and banish 1 \"Arckcestial\" card from your hand or GY; negate the activation, and if you do, banish that card. If this card would be destroyed by battle or card effect, you can banish 1 \"Arckcestial\" card from your GY instead. If this face-up Xyz Summoned card in its owner's control leaves the field because of an opponent's card: You can Special Summon up to 2 \"Arckcestial\" monsters from your GY, except \"Urphiel, The High Arckcestial.\" You can only use this effect of \"Urphiel, The High Arckcestial\" once per turn.",
+      "faceup_checks": [
+        "return c:IsPreviousPosition(POS_FACEUP) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsSummonType(SUMMON_TYPE_XYZ)"
+      ],
+      "printed_review": "Printed face-up departure is explicit. Excluded from suspected omitted eligibility pattern."
+    },
+    {
+      "script": "c216140411.lua",
+      "name": "Fruteopia",
+      "printed": "This card’s name becomes “Fruteonia” while face-up on the field. You can only use 1 of the following effects of “Fruteopia” per turn, and only once that turn. When this card is activated: You can add 1 “Frute” monster or 1 “Fruteification” from your Deck or banishment to your hand. If a WATER Ritual Monster(s) you control leaves the field by card effect: You can send this card to the GY, and if you do, Special Summon 1 of those monsters. You can banish this card from your GY; all WATER monsters you control gain 400 ATK this turn for each Defense Position monster your opponent controls.",
+      "faceup_checks": [
+        "and c:IsReason(REASON_EFFECT) and c:IsPreviousPosition(POS_FACEUP)"
+      ],
+      "printed_review": "External observer checks WATER Ritual classification. Printed text has no face-up clause; recognition of attributes and Ritual type on departure requires its own ruling."
+    },
+    {
+      "script": "c219150610.lua",
+      "name": "Wicked Puppeteery",
+      "printed": "When this card activated: You can add 1 \"Wicked Puppeteer\" monster from your Deck to your hand. If a \"Wicked Puppeteer\" monster(s) you control would be destroyed by battle or your opponent's card effect, while you control a Ritual Monster, you can banish 1 card from your Extra Deck face-down instead. If \"Wicked Puppeteer Orchis\" leaves the field because of your opponent's card effect: You can add 1 \"Wicked Puppeteer Tragedy\" and 1 \"Wicked Puppeteer\" monster from your Deck to the hand. You can only use each effect of \"Wicked Puppeteery\" once per turn.",
+      "faceup_checks": [
+        "and c:IsPreviousPosition(POS_FACEUP)"
+      ],
+      "printed_review": "Closest match to Birth and Fall. Separate effect observes departure of a named monster, with no printed face-up clause. Ruling unresolved."
+    },
+    {
+      "script": "c224751741.lua",
+      "name": "Fall of Azrynior",
+      "printed": "(This card is also treated as a \"Taxis\" card.)\nSpecial Summon 1 \"Protogenic Essence Token\" (Galaxy/DARK/Level 1/ATK 0/DEF 0), but that Token cannot be used as Link Material, then Fusion Summon 1 \"Dysmandr, the Depraevity of Worlds\" from your Extra Deck by using monsters in your hand and/or field as Fusion Material. If \"Dysmandr, the Depraevity of Worlds\" leaves the field because of your opponent's card: You can also shuffle 1 LIGHT or DARK Dragon Monster from your GY or banishment into the Deck to activate this effect; add this card from your GY to your hand. You can only use the previous effect of \"Fall of Azrynior\" once per turn.",
+      "faceup_checks": [
+        "and c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousPosition(POS_FACEUP)"
+      ],
+      "printed_review": "External observer of named monster. Both guard behaviors reproduced, printed interpretation open."
+    },
+    {
+      "script": "c234178973.lua",
+      "name": "The True Wicked Puppeteer, Orchis",
+      "printed": "This card is treated as \"Wicked Puppeteer Orchis\" and a Ritual monster while on the field. If this card is Normal Summoned: You can discard 1 card; add 1 \"Wicked Puppeteer Orchis\" and 1 \"Wicked Puppeteer Tragedy\" from your Deck, GY, or banishment to your hand. If a monster whose original name is \"Wicked Puppeteer Orchis\" you control leaves the field because of your opponent's card effect: You can Special Summon this card from your GY, then you can Special Summon 1 \"Puppet Token\" (DARK/Warrior/Level 4/ATK 1500/DEF 200). You can only use each effect of \"The True Wicked Puppeteer, Orchis\" once per turn.",
+      "faceup_checks": [
+        "and c:IsPreviousPosition(POS_FACEUP) and c:IsOriginalCodeRule(CARD_ORCHIS)"
+      ],
+      "printed_review": "Separate GY effect uses original name expressly. No printed face-up clause. Treat as distinct original-name case before assuming the same ruling."
+    },
+    {
+      "script": "c239245471.lua",
+      "name": "Birth of Azrynior",
+      "printed": "(This card is also treated as a \"Ataxia\" card.)\nSpecial Summon 1 \"Protogenic Essence Token\" (Galaxy/LIGHT/Level 1/ATK 0/DEF 0), but that Token cannot be used as Link Material, and if you do, Fusion Summon 1 \"Azrynior, the Abundaence of Purity\" from your Extra Deck by using monsters in your hand and/or field as Fusion Material. If \"Azrynior, the Abundaence of Purity\" leaves the field because of your opponent's card: You can also shuffle 1 LIGHT or DARK Dragon Monster from your GY or banishment into the Deck; add this card from your GY to your hand. You can only use the previous effect of \"Birth of Azrynior\" once per turn.",
+      "faceup_checks": [
+        "and c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousPosition(POS_FACEUP)"
+      ],
+      "printed_review": "External observer of named monster. Both guard behaviors reproduced, printed interpretation open."
+    },
+    {
+      "script": "c259247853.lua",
+      "name": "Machina X-Krawler",
+      "printed": "2+ \"Krawler\" monsters You can also use face-down \"Krawler\" monsters you control as material to Link Summon this card. You cannot Special Summon monsters, except \"Krawler\" monsters. Cannot be targeted by your opponent's card effects. When your opponent activates a Spell/Trap Card or effect (Quick Effect): You can banish 2 \"Krawler\" monsters from your GY; the activated effect becomes \"Your opponent sends 1 monster they control to the GY\". If this face-up card in its owner's control leaves the field because of an opponent's card effect, or is destroyed by battle: You can Special Summon 2 \"Krawler\" Link Monsters from your Extra Deck, except \"Machina X-Krawler\" (this is treated as a Link Summon). You can only control 1 \"Machina X-Krawler\". You can only use each effect of \"Machina X-Krawler\" once per turn.",
+      "faceup_checks": [
+        "function s.lvcon(e,tp,eg,ep,ev,re,r,rp) local c=e:GetHandler(); return c:IsPreviousControler(tp) and c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousPosition(POS_FACEUP) and (c:IsReason(REASON_BATTLE) or c:IsReason(REASON_EFFECT) and rp==1-tp) end"
+      ],
+      "printed_review": "Printed face-up departure is explicit. Excluded from this pattern; battle wording is a separate review."
+    },
+    {
+      "script": "c259481543.lua",
+      "name": "Krawler Astrocyte",
+      "printed": "FLIP: You can Special Summon 1 Level 2 \"Krawler\" monster from your Deck in face-down Defense Position, then you can change 1 face-down monster you control to face-up Defense Position, and if you do, change this card to face-down Defense Position. You can discard 1 \"Krawler\" or \"World Legacy\" card; Special Summon this card from your hand in face-down Defense Position, then you can change 1 monster you control to face-up Defense Position. If this face-up card in its owner's control leaves the field because of an opponent's card effect: You can Special Summon 2 \"Krawler\" monsters with different names from your Deck in face-down Defense Position, except \"Krawler Astrocyte\". You can only use each effect of \"Krawler Astrocyte\" once per turn.",
+      "faceup_checks": [
+        "function s.lvcon(e,tp,eg,ep,ev,re,r,rp) local c=e:GetHandler(); return c:IsPreviousPosition(POS_FACEUP) and c:IsPreviousControler(tp) and rp==1-tp and c:IsReason(REASON_EFFECT) end"
+      ],
+      "printed_review": "Printed face-up departure is explicit. Excluded from this pattern."
+    }
+  ],
+  "summary": "Eight reviewed: three explicit exclusions and five pending interpretation across named, original-name, and characteristic-based observers. No new behavior confirmed as a production defect by these rulings."
+}

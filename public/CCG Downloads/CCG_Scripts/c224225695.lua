@@ -10,6 +10,7 @@ function s.initial_effect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
 	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
 	e0:SetCode(EFFECT_SPSUMMON_CONDITION)
+	e0:SetValue(function(e) return e:GetHandler():IsStatus(STATUS_PROC_COMPLETE) end)
 	c:RegisterEffect(e0)
 	--Cannot be Normal Summoned/Set
 	local e1=Effect.CreateEffect(c)
@@ -49,7 +50,6 @@ function s.initial_effect(c)
 	e6:SetType(EFFECT_TYPE_QUICK_O)
 	e6:SetCode(EVENT_FREE_CHAIN)
 	e6:SetRange(LOCATION_MZONE)
-	e6:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e6:SetCountLimit(1,id)
 	e6:SetCost(s.tokencost)
 	e6:SetTarget(s.atktg)
@@ -116,46 +116,31 @@ end
 function s.atkfilter(c)
 	return c:IsFaceup() and c:IsType(TYPE_MONSTER)
 end
-function s.atktg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_MZONE) and s.atkfilter(chkc) end
-	if chk==0 then return Duel.IsExistingTarget(s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
-	Duel.SelectTarget(tp,s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)
+function s.atktg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
 end
 function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local tc=Duel.GetFirstTarget()
-	if not (c:IsRelateToEffect(e) and c:IsFaceup() and tc and tc:IsRelateToEffect(e) and tc:IsFaceup()) then return end
-	local atk=math.max(0,tc:GetAttack())
-	local def=math.max(0,tc:GetDefense())
-	if atk>0 then
-		local e1=Effect.CreateEffect(c)
-		e1:SetType(EFFECT_TYPE_SINGLE)
-		e1:SetCode(EFFECT_UPDATE_ATTACK)
-		e1:SetValue(atk)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-		c:RegisterEffect(e1)
-		local e2=Effect.CreateEffect(c)
-		e2:SetType(EFFECT_TYPE_SINGLE)
-		e2:SetCode(EFFECT_UPDATE_ATTACK)
-		e2:SetValue(-atk)
-		e2:SetReset(RESET_EVENT+RESETS_STANDARD)
-		tc:RegisterEffect(e2)
-	end
-	if def>0 then
-		local e3=Effect.CreateEffect(c)
-		e3:SetType(EFFECT_TYPE_SINGLE)
-		e3:SetCode(EFFECT_UPDATE_DEFENSE)
-		e3:SetValue(def)
-		e3:SetReset(RESET_EVENT+RESETS_STANDARD)
-		c:RegisterEffect(e3)
-		local e4=Effect.CreateEffect(c)
-		e4:SetType(EFFECT_TYPE_SINGLE)
-		e4:SetCode(EFFECT_UPDATE_DEFENSE)
-		e4:SetValue(-def)
-		e4:SetReset(RESET_EVENT+RESETS_STANDARD)
-		tc:RegisterEffect(e4)
-	end
+	if not (c:IsRelateToEffect(e) and c:IsFaceup()) then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+	local tc=Duel.SelectMatchingCard(tp,s.atkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil):GetFirst()
+	if not tc then return end
+	local atk,def=c:GetAttack(),c:GetDefense()
+	s.updatestat(c,c,EFFECT_UPDATE_ATTACK,math.max(0,tc:GetAttack()))
+	s.updatestat(c,c,EFFECT_UPDATE_DEFENSE,math.max(0,tc:GetDefense()))
+	if c:GetAttack()<=atk and c:GetDefense()<=def then return end
+	local targetAtk,targetDef=tc:GetAttack(),tc:GetDefense()
+	s.updatestat(c,tc,EFFECT_UPDATE_ATTACK,-math.max(0,targetAtk))
+	s.updatestat(c,tc,EFFECT_UPDATE_DEFENSE,-math.max(0,targetDef))
+end
+function s.updatestat(c,tc,code,value)
+	if value==0 then return end
+	local e=Effect.CreateEffect(c)
+	e:SetType(EFFECT_TYPE_SINGLE)
+	e:SetCode(code)
+	e:SetValue(value)
+	e:SetReset(RESET_EVENT+RESETS_STANDARD)
+	tc:RegisterEffect(e)
 end
 function s.rmcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsFaceup() and e:GetHandler():IsPreviousControler(tp)

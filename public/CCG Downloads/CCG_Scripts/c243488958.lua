@@ -6,7 +6,7 @@ function s.initial_effect(c)
 		local ge=Effect.CreateEffect(c)
 		ge:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 		ge:SetCode(EVENT_CHAINING)
-		ge:SetOperation(function(e,tp,eg,ep,ev) if ev>=3 then Duel.RegisterFlagEffect(0,id,RESET_PHASE+PHASE_END,0,1) Duel.RegisterFlagEffect(1,id,RESET_PHASE+PHASE_END,0,1) end end)
+		ge:SetOperation(function(e,tp,eg,ep,ev,re) if ev>=3 and re:IsHasType(EFFECT_TYPE_ACTIVATE) then Duel.RegisterFlagEffect(0,id,RESET_PHASE+PHASE_END,0,1) Duel.RegisterFlagEffect(1,id,RESET_PHASE+PHASE_END,0,1) end end)
 		Duel.RegisterEffect(ge,0)
 	end
 	local e1=Effect.CreateEffect(c)

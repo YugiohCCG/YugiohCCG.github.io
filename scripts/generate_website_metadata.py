@@ -11,12 +11,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+from render_search_pages import search_pages, write_sitemap
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
 OUTPUT = PUBLIC / "data"
 CARDS_PATH = ROOT / "src" / "data" / "cards.json"
-ARCHETYPE_CATALOG_PATH = ROOT / "src" / "data" / "archetype-catalog.json"
 LEDGER_PATH = ROOT / "scripts" / "output" / "ccg_effect_review_ledger.json"
 YUGIOH_CARDS_PATH = PUBLIC / "data" / "yugioh-cards.json"
 BANLIST_PATH = PUBLIC / "CCG Downloads" / "CCG_Banlist" / "CCG_Banlist.lflist.conf"
@@ -164,25 +165,13 @@ def write_json(name: str, payload: object) -> None:
     print(f"wrote {path.relative_to(ROOT)}")
 
 
-def write_sitemap() -> None:
-    cards = json.loads(CARDS_PATH.read_text(encoding="utf-8"))
-    static = ["", "releases", "cards", "archetypes", "banlist", "deck-builder", "support", "downloads", "draft"]
-    memberships = [item["name"] for item in json.loads(ARCHETYPE_CATALOG_PATH.read_text(encoding="utf-8"))]
-    from urllib.parse import quote
-    urls = [f"https://yugiohccg.github.io/{path}" for path in static]
-    urls.extend(f"https://yugiohccg.github.io/cards/{card['passcode']}" for card in cards if card.get("passcode"))
-    urls.extend(f"https://yugiohccg.github.io/archetypes/{quote(name, safe='')}" for name in memberships)
-    body = "\n".join(f"  <url><loc>{url}</loc></url>" for url in urls)
-    path = PUBLIC / "sitemap.xml"
-    path.write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n', encoding="utf-8")
-    print(f"wrote {path.relative_to(ROOT)} ({len(urls)} URLs)")
-
-
 def main() -> int:
     write_json("release-manifest.json", build_release_manifest())
     write_json("support-status.json", build_support_status())
     write_json("banlist-cards.json", build_banlist_cards())
-    write_sitemap()
+    pages = search_pages()
+    write_sitemap(PUBLIC, pages)
+    print(f"wrote public/sitemap.xml ({len(pages)} URLs)")
     return 0
 
 

@@ -1,0 +1,9 @@
+(node:27332) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL {} Ordinary monster cannot attack with empty enemy field
+PASS {"enemy":true}
+PASS {"inactive":true}
+FAIL {"enemy":true,"innate":true} Ordinary monster cannot directly attack past defender
+PASS {"enemy":true,"inactive":true,"innate":true,"opposingStation":true}
+FAIL {"both":true,"innate":true} Ordinary monster cannot directly attack past defender
+FAIL {"both":true,"innate":true,"opponentTurn":true} Ordinary monster cannot directly attack past defender

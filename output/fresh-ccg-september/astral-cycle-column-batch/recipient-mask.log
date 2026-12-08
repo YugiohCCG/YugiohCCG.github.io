@@ -1,0 +1,23 @@
+(node:22564) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS player 0 normal Normal Monster
+PASS player 0 normal Effect Monster
+PASS player 0 special Normal Monster
+PASS player 0 special Effect Monster
+PASS player 0 set Normal Monster
+FAIL player 0 set Effect Monster: Column legality depends on the summoned monster type and action
+
+false !== true
+
+PASS player 1 normal Normal Monster
+FAIL player 1 normal Effect Monster: Actual placement must obey the restriction
+
+3 !== undefined
+
+PASS player 1 special Normal Monster
+FAIL player 1 special Effect Monster: Actual placement must obey the restriction
+
+3 !== undefined
+
+PASS player 1 set Normal Monster
+PASS player 1 set Effect Monster

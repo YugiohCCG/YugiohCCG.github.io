@@ -15,7 +15,7 @@ const tone: Record<string, string> = {
 };
 
 export default function SupportStatus() {
-  usePageMeta("Card Support Status", "Current implementation, engine-limitation, and ruling status for every CCG card.");
+  usePageMeta();
   const { data, loading, error } = useRemoteJson<SupportStatusData>("data/support-status.json");
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(params.get("q") ?? "");

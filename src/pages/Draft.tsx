@@ -127,7 +127,7 @@ function DraftComplete({ session, onRestart }: { session: DraftSession; onRestar
 }
 
 export default function Draft() {
-  usePageMeta("Draft Arena", "Draft a 70-card CCG and TCG pool, then export the completed Omega deck.");
+  usePageMeta();
   const { loading, snapshot, error } = useDraftPool();
   const [session, setSession] = useState<DraftSession | null>(null);
   const [announcement, setAnnouncement] = useState("");

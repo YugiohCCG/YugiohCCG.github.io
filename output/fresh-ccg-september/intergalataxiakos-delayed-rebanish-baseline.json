@@ -526,7 +526,7 @@
     },
     {
       "test": "rebanish",
-      "failure": "delayed revival after zone change mismatch\n\ntrue !== false\n",
+      "failure": null,
       "trace": [
         {
           "type": 40,
@@ -1067,51 +1067,6 @@
           "chain_size": 1
         },
         {
-          "type": 2,
-          "hint_type": 3,
-          "player": 0,
-          "hint": "221827483"
-        },
-        {
-          "type": 18,
-          "player": 0,
-          "count": 1,
-          "field_mask": 4294967266
-        },
-        {
-          "type": 19,
-          "player": 0,
-          "code": 221827483,
-          "positions": 5
-        },
-        {
-          "type": 50,
-          "card": 221827483,
-          "from": {
-            "controller": 0,
-            "location": 32,
-            "sequence": 0,
-            "position": 5
-          },
-          "to": {
-            "controller": 0,
-            "location": 4,
-            "sequence": 0,
-            "position": 1
-          }
-        },
-        {
-          "type": 62,
-          "code": 221827483,
-          "controller": 0,
-          "location": 4,
-          "sequence": 0,
-          "position": 1
-        },
-        {
-          "type": 63
-        },
-        {
           "type": 73,
           "chain_size": 1
         },
@@ -1123,7 +1078,7 @@
           "player": 0,
           "spe_count": 0,
           "forced": false,
-          "hint_timing": 32896,
+          "hint_timing": 32768,
           "hint_timing_other": 32768,
           "selects": []
         },
@@ -1133,7 +1088,7 @@
           "spe_count": 0,
           "forced": false,
           "hint_timing": 32768,
-          "hint_timing_other": 32896,
+          "hint_timing_other": 32768,
           "selects": []
         },
         {
@@ -1162,6 +1117,14 @@
               "location": 4,
               "sequence": 1,
               "description": "0",
+              "client_mode": 0
+            },
+            {
+              "code": 900009401,
+              "controller": 0,
+              "location": 4,
+              "sequence": 1,
+              "description": "123456789",
               "client_mode": 0
             }
           ],

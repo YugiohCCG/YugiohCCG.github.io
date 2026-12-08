@@ -35,7 +35,12 @@
           "failure": null
         }
       ],
-      "disposition": "Installed activation excludes both prospective Normal and Special cases with an ordinary opponent-owned target. Extra Deck and stolen-target controls are correctly excluded."
+      "disposition": "Installed activation excludes both prospective Normal and Special cases with an ordinary opponent-owned target. Extra Deck and stolen-target controls are correctly excluded.",
+      "resolutionControl": {
+        "baseline": "nautica-evander-prospective-baseline.log",
+        "forced": "nautica-evander-prospective-forced-control.log",
+        "qualification": "Test-only bypass for an ordinary opponent-owned return target. It proves the installed resolution can Normal or Special Summon the returned monster with 0 ATK, while unmodified activation rejects both. It does not establish a general prospective eligibility predicate."
+      }
     },
     {
       "passcode": 218905439,
@@ -69,7 +74,12 @@
           "failure": null
         }
       ],
-      "disposition": "Installed activation excludes both prospective Normal and Special cases with an ordinary opponent-owned target. Extra Deck and stolen-target controls are correctly excluded."
+      "disposition": "Installed activation excludes both prospective Normal and Special cases with an ordinary opponent-owned target. Extra Deck and stolen-target controls are correctly excluded.",
+      "resolutionControl": {
+        "baseline": "nautica-adventures-prospective-baseline.log",
+        "forced": "nautica-adventures-prospective-forced-control.log",
+        "qualification": "Test-only bypass for an ordinary opponent-owned return target. It proves the installed resolution can Normal or Special Summon the returned monster with 0 ATK, while unmodified activation rejects both. It does not establish a general prospective eligibility predicate."
+      }
     },
     {
       "passcode": 223158720,
@@ -114,6 +124,21 @@
       "api": "Card.AssumeProperty",
       "reference": "tmp/omega_scripts/constant.lua:197",
       "finding": "The installed reference lists card properties but no location assumption."
+    },
+    {
+      "api": "Duel.GetMZoneCount",
+      "reference": "gemini-core-reference/libduel.cpp:1970",
+      "finding": "Excludes a card or group for zone counting only. It does not relocate those cards to the Hand for another legality query."
+    },
+    {
+      "api": "Duel.IsPlayerCanSummon",
+      "reference": "gemini-core-reference/libduel.cpp:4341",
+      "finding": "Player-only overload checks general prohibition; card overload passes the live card and summon type without a hypothetical location."
+    },
+    {
+      "api": "Card.IsSummonable and Card.IsSummonableCard",
+      "reference": "gemini-core-reference/libcard.cpp:3627 and :3634",
+      "finding": "Distinct entry points. IsSummonableCard is a card classification check. IsSummonable delegates to the current card’s summon procedure and cannot accept a proposed location."
     }
   ],
   "apiReference": "https://projectignis.github.io/scrapi-book/api/functions/Card/IsCanBeSpecialSummoned.html"

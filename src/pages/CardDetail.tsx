@@ -19,9 +19,18 @@ export default function CardDetail() {
   const { cards } = useCards({ includeTCG: false, includeCustom: true, includeTest: false, ignoreTextQuery: true });
   const { data: support } = useRemoteJson<SupportStatus>("data/support-status.json");
   const card = cards.find((item) => String(item.passcode) === cardId || item.id === cardId);
-  usePageMeta(card?.name ?? "Card not found", card?.text?.slice(0, 155) ?? "CCG card details");
+  usePageMeta(card ? {
+    title: card.name + " | Custom Yu-Gi-Oh! Card",
+    description: "View the effect, artwork, and passcode for " + card.name + ", a custom Yu-Gi-Oh! card.",
+    path: "/cards/" + card.passcode,
+    image: card.image,
+  } : {
+    title: "Card not found | Yu-Gi-Oh! CCG",
+    description: "Browse the custom card database to find a card.",
+    index: false,
+  });
 
-  if (!card) return <section className="card"><h2 className="font-display text-4xl">Card not found</h2><Link className="btn mt-4" to="/cards">Return to database</Link></section>;
+  if (!card) return <section className="card"><h1 className="font-display text-4xl">Card not found</h1><Link className="btn mt-4" to="/cards">Return to database</Link></section>;
 
   const memberships = cardMemberships(card);
   const review = support?.cards.find((item) => item.passcode === card.passcode);

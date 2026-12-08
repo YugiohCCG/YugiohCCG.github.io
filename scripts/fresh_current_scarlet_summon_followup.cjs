@@ -91,6 +91,10 @@ rep('{extraReturn:true},{stolenReturn:true}', '{extraReturn:true},{stolenReturn:
 rep('add(900009480,L.HAND,1);','if(!test.onlyReturn)add(900009480,L.HAND,1);');
 rep('const eligible=!test.absent;', 'const eligible=!test.absent&&!(test.onlyReturn&&(test.extraReturn||test.stolenReturn));');
 rep("'-return-destination'","'-prospective-resource'");
+if(process.argv.includes('--force-prospective-control')){
+ rep("if(control==='pre-candidate')lua=", "if(test.onlyReturn&&!test.extraReturn&&!test.stolenReturn&&name==='c'+boss+'.lua'){assert(lua.includes('s.canoppsummon(e,tp,Group.FromCards(c))'));lua=lua.replace('s.canoppsummon(e,tp,Group.FromCards(c))','true');}if(control==='pre-candidate')lua=");
+ rep("'-prospective-resource'","'-prospective-resource-forced-control'");
+}
 `;
 const evanderCountProbe=String.raw`
 rep('{redirectReturn:true}', '{redirectReturn:true},{evanderLimit:true}');

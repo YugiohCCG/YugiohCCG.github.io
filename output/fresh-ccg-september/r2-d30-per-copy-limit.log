@@ -1,0 +1,24 @@
+(node:14208) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS {}
+PASS {"wrongSet":true}
+PASS {"oneMaterial":true}
+PASS {"normalMaterial":true}
+PASS {"twoMaterials":true}
+PASS {"twoMaterials":true,"linkMaterial":true}
+PASS {"wrongLevel":true}
+PASS {"search":"grave"}
+PASS {"search":"none"}
+PASS {"search":"redirect"}
+PASS {"search":"redirect","fromGrave":true}
+FAIL {"shared":true}: Set effect shares the limit and resets next turn
+
+2 !== 1
+
+PASS {"shared":true,"reset":true}
+PASS {"decline":true}
+PASS {"follow":"direct"}
+PASS {"follow":"destroy"}
+PASS {"follow":"both"}
+PASS {"follow":"wrongRecipient"}
+PASS {"follow":"wrongRating"}

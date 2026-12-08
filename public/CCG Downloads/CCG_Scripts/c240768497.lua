@@ -39,7 +39,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 function s.spcon(e,tp,eg,ep,ev,re)
-	return ev>=2 or re:GetHandler():IsSetCard(SET_SCARSTECH)
+	return (ev>=2 and re:IsHasType(EFFECT_TYPE_ACTIVATE)) or re:GetHandler():IsSetCard(SET_SCARSTECH)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()

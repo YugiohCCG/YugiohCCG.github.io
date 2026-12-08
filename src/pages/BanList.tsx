@@ -38,7 +38,7 @@ function Section({ title, items, columns }: { title: string; items: Card[]; colu
 }
 
 export default function BanList() {
-  usePageMeta("Ban List", "Browse the current forbidden, limited, and semi-limited CCG cards.");
+  usePageMeta();
   const { data: cards, loading, error } = useRemoteJson<Card[]>("data/banlist-cards.json");
   const { data: comparisonCards, loading: comparisonLoading, error: comparisonError } = useRemoteJson<Card[]>("data/tcg-comparison-cards.json");
   const [tab, setTab] = useState<"banlist" | "differences">("banlist");

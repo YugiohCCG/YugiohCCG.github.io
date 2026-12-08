@@ -72,6 +72,13 @@ async function main(){
  for(const reset of [false,true])add('Grayshade replacement '+(reset?'rejects a target that left and returned':'attaches its selected Spell'),[[grayshade,F],[body,G],[spell,G],[helper,H],[dark,H,1]],[helper],reset?[[spell,G]]:[],{family:grayshade,rewrite:true,reset,pick:spell,op:'Duel.Overlay(find('+grayshade+',LOCATION_MZONE),Group.FromCards(find('+body+',LOCATION_GRAVE)))'});
  add('Chapter II replacement applies the selected monster properties',[[chapter,H],[dysmandr,E],[extinction,D],[body,F],[wing,F],[token,F,1],[helper,H],[dark,H,1]],[helper],[[wing,G]],{family:chapter,rewrite:true,pick:body,op:'local c=find('+chapter+',LOCATION_HAND) local permit=Effect.CreateEffect(c) permit:SetType(EFFECT_TYPE_SINGLE) permit:SetCode(EFFECT_TRAP_ACT_IN_HAND) c:RegisterEffect(permit)'});
  add('Chapter II replacement rejects a chosen monster that left and returned',[[chapter,H],[dysmandr,E],[extinction,D],[body,F],[wing,F],[token,F,1],[helper,H],[dark,H,1]],[helper],[[wing,F],[body,F]],{family:chapter,rewrite:true,reset:true,pick:body,op:'local c=find('+chapter+',LOCATION_HAND) local permit=Effect.CreateEffect(c) permit:SetType(EFFECT_TYPE_SINGLE) permit:SetCode(EFFECT_TRAP_ACT_IN_HAND) c:RegisterEffect(permit)'});
+ if(process.argv.includes('--chapter-only'))for(const mode of ['legal','no Dysmandr','no Extinction','no Effect Monster','no opposing Token','redirected send','GY leave and return']){
+  const hasMaterials=mode==='legal'||mode==='no opposing Token'||mode==='redirected send'||mode==='GY leave and return';
+  add('Chapter II Set Trap: '+mode,[[chapter,T],...(mode==='no Dysmandr'?[]:[[dysmandr,E]]),...(mode==='no Extinction'?[]:[[extinction,D]]),...(mode==='no Effect Monster'?[]:[[body,F],[wing,F]]),...(mode==='no opposing Token'?[]:[[token,F,1]]),[dark,H,1]],[],[
+   [chapter,hasMaterials?G:T],...(mode==='no Extinction'?[]:[[extinction,mode==='redirected send'?B:hasMaterials?G:D]]),...(mode==='no Effect Monster'?[]:[[wing,['legal','GY leave and return'].includes(mode)?G:F]]),
+   ...(['no opposing Token','legal','GY leave and return'].includes(mode)?[]:[[token,F,1]])
+  ],{family:chapter,rewrite:true,setSourceSpell:true,pick:body,noRewrite:!hasMaterials,chapterNative:mode});
+ }
  for(const option of [0,1])add('Grayhex takes a Deck card '+(option?'to the GY':'to hand'),[[grayhex,H],[spell,D]],[grayhex],[[grayhex,F],[spell,option?G:H]],{family:grayhex,option});
  add('Grayhex cannot summon alongside a non-Grayscale monster',[[grayhex,H],[body,F]],[],[[grayhex,H]],{family:grayhex,forbidden:grayhex});
  add('Graylock summons and Sets its Deck Spell',[[graylock,H],[spell,D],[body,F,1]],[graylock],[[graylock,F],[spell,T]],{family:graylock});
@@ -879,11 +886,11 @@ async function main(){
   const resource=mode==='same-name cost'?family:body;
   const pay=!['decline','wrong cost type','same-name cost'].includes(mode);
   add('Battle Tactics activation '+mode,[[family,H],[resource,D],[dark,F,1],[wing,F,1],[trap,F],
-    ...(repeat?[[family,H],[body,D]]:[])],[family],
-   [[family,G],[resource,pay?G:D],...(repeat?[[family,H],[body,D]]:[])],
+    ...(repeat?[[family,H],[body,D]]:[])],repeat?[family,family]:[family],
+   [[family,G],[resource,pay?G:D],...(repeat?[[family,G],[body,D]]:[])],
    {family,baubaReceipt:true,baubaExpectedReceipt:false,battleTactics:mode,yes:mode!=='decline',
     noYes:['wrong cost type','same-name cost'].includes(mode),option:mode==='halve to zero'?0:1,
-    forbidden:repeat?family:undefined,expectedFamilyUses:1,pick:body});
+    expectedFamilyUses:repeat?2:1,pick:body});
  }
  {
   const family=226902471;
@@ -1289,6 +1296,19 @@ async function main(){
   [[body,F],[wing,D,1]],{family:259797813,musicaleSummon:true,musicaleFromGY:true,expectedFamilyUses:0});
  add('Musicale responds when a generic effect Summons Nautica from hand',[[259797813,T],[helper,H],[body,H],[wing,D,1]],[helper],
   [[body,F],[wing,H,1]],{family:259797813,musicaleSummon:true,musicaleGeneric:true,expectedFamilyUses:1,pick:wing});
+ if(process.argv.includes('--musicale-negation-probe'))for(const [report,negation,decoy] of [['declared','effect',false],['nil','effect',false],['nil','effect',true],['declared','activation',false],['nil','activation',false]]){
+  const qualifies=report==='declared'&&negation==='effect';
+  add('Musicale '+report+' report after '+negation+' negation'+(decoy?' with unrelated Nautica in hand':''),
+   [[259797813,T],[helper,H],[body,H],[dark,F,1],[wing,D,1],...(decoy?[[226645052,H]]:[])],[helper],
+   [[wing,qualifies?H:D,1]],{family:259797813,musicaleSummon:true,musicaleGeneric:true,musicaleNegation:negation,musicaleReport:report,musicaleDecoy:decoy,expectedFamilyUses:Number(qualifies),pick:wing});
+ }
+ if(process.argv.includes('--musicale-stock-negation-probe'))for(const mode of ['only-nautica','decoy','mixed']){
+  const waterHazard=49669730;
+  const qualifies=mode==='only-nautica';
+  add('Musicale Water Hazard negation: '+mode,
+   [[259797813,T],[waterHazard,T],[226645052,H],[dark,F,1],[wing,D,1],...(qualifies?[]:[[body,H]])],[waterHazard],
+   [[wing,qualifies?H:D,1]],{family:259797813,musicaleSummon:true,musicaleGeneric:true,musicaleStock:true,musicaleNegation:'effect',musicaleStockNegation:mode,expectedFamilyUses:Number(qualifies),pick:wing});
+ }
  for(const report of ['group-only','mixed'])for(const fromGY of [false,true])add(
   'Musicale '+report+' report from '+(fromGY?'GY':'hand'),
   [[259797813,T],[helper,H],[body,fromGY?G:H],[wing,D,1]],[helper],
@@ -1416,7 +1436,7 @@ async function main(){
   const own=mode.startsWith('own-'),counter=mode==='counter';
   const three=mode==='three-materials';
   const normal=mode==='normal-trigger'||mode==='own-normal',take=mode==='summon'||mode==='normal-trigger'||counter||three,allowed=take||mode==='decline';
-  add('Emma’s optional Xyz Summon '+mode,
+  add('Emmaâ€™s optional Xyz Summon '+mode,
    [[emma,H],[helper,H],[body,F],[evander,E],[dark,normal?H:G,own?0:1],...(counter?[[spell,T,1]]:[]),...(three?[[wing,F]]:[])],[helper],
    [[evander,counter?G:take?F:E],[dark,F,own?0:1],...(counter?[[emma,G],[body,G]]:take?[]:[[emma,own?H:F],[body,F]])],
    {family:emma,emma:mode,standardXyz:true,noYes:!allowed,yes:take,pick:evander,selectMax:three,expectedFamilyUses:Number(!own),
@@ -1704,6 +1724,8 @@ async function main(){
  if(process.argv.includes('--search-discard-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.discardReceipt));
  if(process.argv.includes('--own-search-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.ownSearch&&!t.discardReceipt&&!t.drawReceipt));
  if(process.argv.includes('--musicale-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.musicaleSummon||t.musicaleUnique||t.musicaleActivation||t.musicaleTranscend||t.musicaleYummy||t.ownSearch&&t.family===259797813));
+ if(process.argv.includes('--musicale-stock-negation-probe'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.musicaleStockNegation));
+ if(process.argv.includes('--musicale-negation-probe'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.musicaleNegation));
  if(process.argv.includes('--musicale-stock-probe'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.musicaleStock));
  if(process.argv.includes('--harmony-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.harmonySearch||t.scarletReceipt||t.scarletRevival));
  if(process.argv.includes('--melissa-protection-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.melissaProtection));
@@ -1730,6 +1752,7 @@ async function main(){
  if(process.argv.includes('--battle-tactics-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.battleTactics||t.tacticsBanish));
  if(process.argv.includes('--venatici-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.venaticiToken||t.venaticiBattle));
  if(process.argv.includes('--galactica-battle-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.galacticaBattle));
+ if(process.argv.includes('--chapter-only'))testCases.splice(0,testCases.length,...testCases.filter(t=>t.family===chapter));
  for(const t of testCases){
   const data=new Map();
   for(const code of [hot,sky,journey,soprana,offer])data.set(code,candidateCard(code));
@@ -1991,12 +2014,14 @@ async function main(){
    if([vylonTorus,behemoth].includes(t.family))put(spell,{type:t.family===vylonTorus?2:33,setcodes:[t.setcode]});
   }
   if(t.musicaleSearch){put(wing,{type:33});put(dark,{type:33});}
-  if(t.musicaleSummon){put(helper,{type:2,setcodes:t.musicaleGeneric?[]:[0x8f0]});put(body,{type:33,setcodes:[0x8f0]});}
+  if(t.musicaleSummon){put(helper,{type:2,setcodes:t.musicaleGeneric?[]:[0x8f0]});put(body,{type:33,setcodes:t.musicaleDecoy?[]:[0x8f0]});}
   if(t.musicaleYummy)for(const code of [253152295,226645052])data.set(code,candidateCard(code));
+  if(t.musicaleDecoy)put(226645052,{type:33,setcodes:[0x8f0]});
   if(t.musicaleStock){
    data.set(226645052,candidateCard(226645052));
    put(49669730,{type:0x20002});
-   put(body,{type:33,attribute:2,level:1,race:64n});
+   put(body,{type:33,attribute:2,level:1,race:64n,...(t.musicaleStockNegation?{setcodes:[]}:null)});
+   if(t.musicaleStockNegation==='decoy')put(226645052,{level:5});
   }
   if(t.harmonySearch)put(body,{type:t.harmonyRecoveryTrap?4:33,attribute:2,level:t.harmonyInvalidSearch==='level'?2:1,race:t.harmonyInvalidSearch==='race'?1n:64n,setcodes:t.harmonyInvalidSearch==='set'?[]:[0x8f0]});
   if(t.scarletReceipt)data.set(248946297,candidateCard(248946297));
@@ -2340,6 +2365,14 @@ async function main(){
       c:RegisterEffect(e)
      end`;
    }
+   if(t.musicaleNegation&&name==='c'+dark+'.lua')return `local s,id=GetID()
+    function s.initial_effect(c)
+     local e=Effect.CreateEffect(c)
+     e:SetType(EFFECT_TYPE_QUICK_O) e:SetCode(EVENT_CHAINING) e:SetRange(LOCATION_MZONE)
+     e:SetCondition(function(e,tp,eg,ep,ev,re) return re:GetHandler():IsCode(${t.musicaleStockNegation?49669730:helper}) end)
+     e:SetOperation(function(e,tp,eg,ep,ev) assert(Duel.${t.musicaleNegation==='activation'?'NegateActivation':'NegateEffect'}(ev)) end)
+     c:RegisterEffect(e)
+    end`;
    if(t.musicaleSummon&&name==='c'+helper+'.lua')return `local s,id=GetID()
     function s.initial_effect(c)
      local e=Effect.CreateEffect(c)
@@ -2349,7 +2382,7 @@ async function main(){
       if chk==0 then return true end
       local loc=${t.musicaleFromGY?'LOCATION_GRAVE':'LOCATION_HAND'}
       local reportedLocation=${t.musicaleReport==='group-only'?'0':t.musicaleReport==='mixed'?'LOCATION_HAND+LOCATION_GRAVE':'loc'}
-      Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,Duel.GetFirstMatchingCard(Card.IsCode,tp,loc,0,nil,${body}),1,${t.musicaleReport==='group-only'?'0':'tp'},reportedLocation)
+      Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,${t.musicaleReport==='nil'?'nil':'Duel.GetFirstMatchingCard(Card.IsCode,tp,loc,0,nil,'+body+')'},1,${t.musicaleReport==='group-only'?'0':'tp'},reportedLocation)
      end)
      e:SetOperation(function(e,tp)
       Duel.SpecialSummon(Duel.GetFirstMatchingCard(Card.IsCode,tp,${t.musicaleFromGY?'LOCATION_GRAVE':'LOCATION_HAND'},0,nil,${body}),0,tp,tp,false,false,POS_FACEUP)
@@ -2473,6 +2506,8 @@ function s.initial_effect(c)
  protection:SetValue(1)
  c:RegisterEffect(protection)
 end`;
+   if(t.chapterNative==='GY leave and return'&&name==='c'+wing+'.lua')return 'local s,id=GetID() function s.initial_effect(c) local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_CHAIN_END) e:SetCountLimit(1) e:SetCondition(function() return Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_GRAVE,0,1,nil,'+extinction+') end) e:SetOperation(function() local tc=Duel.GetFirstMatchingCard(Card.IsCode,0,LOCATION_GRAVE,0,nil,'+extinction+') assert(Duel.Remove(tc,POS_FACEUP,REASON_EFFECT)==1) assert(Duel.SendtoGrave(tc,REASON_EFFECT)==1) end) Duel.RegisterEffect(e,0) end';
+   if(t.chapterNative==='redirected send'&&name==='c'+wing+'.lua')return 'local s,id=GetID() function s.initial_effect(c) local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_TO_GRAVE_REDIRECT) e:SetRange(LOCATION_MZONE) e:SetTargetRange(LOCATION_DECK,0) e:SetTarget(function(e,tc) return tc:IsCode('+extinction+') end) e:SetValue(LOCATION_REMOVED) c:RegisterEffect(e) end';
    if(t.rewrite&&name==='c'+dark+'.lua')return 'local s,id=GetID() function s.initial_effect(c) local e=Effect.CreateEffect(c) e:SetType('+(t.graveActivation||t.monsterActivation||t.banishedActivation?'EFFECT_TYPE_IGNITION':'EFFECT_TYPE_ACTIVATE')+') e:SetCode(EVENT_FREE_CHAIN) '+(t.graveActivation||t.monsterActivation||t.banishedActivation?'e:SetRange('+(t.monsterActivation?'LOCATION_MZONE':t.banishedActivation?'LOCATION_REMOVED':'LOCATION_GRAVE')+') e:SetCountLimit(1)':'')+' '+(t.ophielResponse?'e:SetProperty(EFFECT_FLAG_CARD_TARGET) e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return true end Duel.SelectTarget(tp,Card.IsCode,tp,LOCATION_MZONE,0,1,1,nil,'+wing+') end)':'')+' '+(t.opponentOp?'e:SetOperation(function(e,tp) '+t.opponentOp+' end)':'')+' c:RegisterEffect(e) end';
    if(t.formationInterrupt&&name==='c'+dark+'.lua')return 'local s,id=GetID() function s.initial_effect(c) local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_QUICK_O) e:SetCode(EVENT_FREE_CHAIN) e:SetRange(LOCATION_MZONE) e:SetCountLimit(1) e:SetCondition(function(e,tp) local ce=Duel.GetChainInfo(0,1) return ce and ce:GetHandler():IsCode('+formation+') end) e:SetOperation(function(e,tp,eg,ep,ev) '+(t.formationNegate?(process.argv.includes('--formation-negate-effect')?'assert(Duel.NegateEffect(1))':'assert(Duel.NegateActivation(1))'):'local tc=Duel.GetFirstMatchingCard(Card.IsCode,tp,0,LOCATION_MZONE,nil,'+body+') if tc then Duel.Destroy(tc,REASON_EFFECT) end')+' end) c:RegisterEffect(e) end';
    if(name==='c0.lua')return '';
@@ -2512,7 +2547,12 @@ end`;
    const source=path.resolve(__dirname,'../public/CCG Downloads/CCG_Scripts',name);
    const revealCandidate=process.env.CCG_HAND_REVEAL_CANDIDATE;
    const file=[revealCandidate&&path.join(revealCandidate,name),process.env.CCG_NAUTICA_CANDIDATE&&['c259797813.lua','c248946297.lua','c259941091.lua'].includes(name)&&source,process.env.CCG_TEST_SOURCE&&t.family&&source,path.join(installed,name),path.resolve(__dirname,'../tmp/ohmen-reference',name),path.join(omega,name)].find(f=>f&&fs.existsSync(f));
-   assert(file,name);let lua=fs.readFileSync(file,'utf8');if(t.preparationExpiry&&process.argv.includes('--preparation-no-expiry')&&name==='c210696007.lua')lua=lua.replace('te:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)','te:SetReset(RESET_EVENT+RESETS_STANDARD)');if(t.preparationTargetInterrupt&&process.argv.includes('--preparation-ignore-relation')&&name==='c210696007.lua')lua=lua.replace('return c:IsRelateToEffect(te) and c:IsSSetable()','return c:IsSSetable()');if(t.preparationNecro&&process.argv.includes('--preparation-ignore-necro')&&name==='c210696007.lua')lua=lua.replace('aux.NecroValleyFilter(s.selfcostfilter)(c)','s.selfcostfilter(c)').replaceAll('aux.NecroValleyFilter(s.costfilter)','s.costfilter');if(t.preparationImmediate&&process.argv.includes('--preparation-no-set-permission')&&name==='c210696007.lua')lua=lua.replace('and (tc:IsType(TYPE_TRAP) or tc:IsType(TYPE_QUICKPLAY))','and false');if(t.preparationFacedown&&process.argv.includes('--preparation-allow-facedown')&&name==='c210696007.lua')lua=lua.replace('return c:IsFaceup() and c:IsSetCard(SET_GALACTICA)','return c:IsSetCard(SET_GALACTICA)');if(t.preparationSetEligibility&&process.argv.includes('--preparation-any-target')&&name==='c210696007.lua')lua=lua.replace('c:IsSetCard(SET_GALACTICA) and c:IsType(TYPE_SPELL+TYPE_TRAP)','true');if(t.preparationSetThree&&process.argv.includes('--preparation-four-target-control')&&name==='c210696007.lua')lua=lua.replaceAll('1,3,ft','1,4,ft');if(t.preparationCost&&process.argv.includes('--preparation-any-cost')&&name==='c210696007.lua')lua=lua.replace('c~=ec and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToRemoveAsCost()','c~=ec and c:IsAbleToRemoveAsCost()');if(t.preparationShared&&process.argv.includes('--preparation-separate-limit')&&name==='c210696007.lua')lua=lua.replace('e2:SetCountLimit(1,id)','e2:SetCountLimit(1,id+100)');if(t.formationLinkLimit&&process.argv.includes('--formation-link-per-copy')&&name==='c'+formation+'.lua')lua=lua.replace('e2:SetCountLimit(1,id+100)','e2:SetCountLimit(1)');if(t.formationLinkReset&&process.argv.includes('--formation-link-no-reset')&&name==='c'+formation+'.lua')lua=lua.replace('e2:SetCountLimit(1,id+100)','e2:SetCountLimit(1,id+100,2)');
+   assert(file,name);let lua=fs.readFileSync(file,'utf8');if(t.chapterNative==='redirected send'&&name==='c'+chapter+'.lua'&&process.argv.includes('--chapter-ignore-receipt'))lua=lua.replace(' and gc:IsLocation(LOCATION_GRAVE)','');if(t.chapterNative==='GY leave and return'&&name==='c'+chapter+'.lua'&&process.argv.includes('--chapter-ignore-identity'))lua=lua.replace('tc:GetFlagEffect(id)>0 and ','');if(t.musicaleStockNegation&&process.argv.includes('--musicale-stock-filter-candidate')&&name==='c259797813.lua')lua=lua.replace('if not g then return (p==tp or p==PLAYER_ALL) and summoned end',`if not g then
+  if summoned then return p==tp or p==PLAYER_ALL end
+  if p~=tp or not source:IsCode(49669730) then return false end
+  local candidates=Duel.GetMatchingGroup(c49669730.filter,tp,LOCATION_HAND,0,nil,re,tp)
+  return #candidates>0 and candidates:FilterCount(Card.IsSetCard,nil,SET_NAUTICA)==#candidates
+ end`);if(t.musicaleNegation&&process.argv.includes('--musicale-assume-hand-recipient')&&name==='c259797813.lua')lua=lua.replace('and summoned end','and (summoned or Duel.IsExistingMatchingCard(Card.IsSetCard,tp,LOCATION_HAND,0,1,nil,SET_NAUTICA)) end');if(t.preparationExpiry&&process.argv.includes('--preparation-no-expiry')&&name==='c210696007.lua')lua=lua.replace('te:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)','te:SetReset(RESET_EVENT+RESETS_STANDARD)');if(t.preparationTargetInterrupt&&process.argv.includes('--preparation-ignore-relation')&&name==='c210696007.lua')lua=lua.replace('return c:IsRelateToEffect(te) and c:IsSSetable()','return c:IsSSetable()');if(t.preparationNecro&&process.argv.includes('--preparation-ignore-necro')&&name==='c210696007.lua')lua=lua.replace('aux.NecroValleyFilter(s.selfcostfilter)(c)','s.selfcostfilter(c)').replaceAll('aux.NecroValleyFilter(s.costfilter)','s.costfilter');if(t.preparationImmediate&&process.argv.includes('--preparation-no-set-permission')&&name==='c210696007.lua')lua=lua.replace('and (tc:IsType(TYPE_TRAP) or tc:IsType(TYPE_QUICKPLAY))','and false');if(t.preparationFacedown&&process.argv.includes('--preparation-allow-facedown')&&name==='c210696007.lua')lua=lua.replace('return c:IsFaceup() and c:IsSetCard(SET_GALACTICA)','return c:IsSetCard(SET_GALACTICA)');if(t.preparationSetEligibility&&process.argv.includes('--preparation-any-target')&&name==='c210696007.lua')lua=lua.replace('c:IsSetCard(SET_GALACTICA) and c:IsType(TYPE_SPELL+TYPE_TRAP)','true');if(t.preparationSetThree&&process.argv.includes('--preparation-four-target-control')&&name==='c210696007.lua')lua=lua.replaceAll('1,3,ft','1,4,ft');if(t.preparationCost&&process.argv.includes('--preparation-any-cost')&&name==='c210696007.lua')lua=lua.replace('c~=ec and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToRemoveAsCost()','c~=ec and c:IsAbleToRemoveAsCost()');if(t.preparationShared&&process.argv.includes('--preparation-separate-limit')&&name==='c210696007.lua')lua=lua.replace('e2:SetCountLimit(1,id)','e2:SetCountLimit(1,id+100)');if(t.formationLinkLimit&&process.argv.includes('--formation-link-per-copy')&&name==='c'+formation+'.lua')lua=lua.replace('e2:SetCountLimit(1,id+100)','e2:SetCountLimit(1)');if(t.formationLinkReset&&process.argv.includes('--formation-link-no-reset')&&name==='c'+formation+'.lua')lua=lua.replace('e2:SetCountLimit(1,id+100)','e2:SetCountLimit(1,id+100,2)');
    if(t.musicaleStock==='repeat'&&name==='c49669730.lua'){
     // Reuse the same effect object twice while leaving its first summon on the field.
     lua=lua.replace('e1:SetCountLimit(1)','').replace('e1:SetCondition(c49669730.condition)','')
@@ -2620,8 +2660,10 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
    if(t.backwashingBoundary)assert(core.loadScript(duel,'backwashing-chain-api.lua','CHAININFO_TARGET_CARDS=8 CHAININFO_TARGET_PLAYER=9 CHAININFO_TARGET_PARAM=10'));
    if(t.exploringBoundary)assert(core.loadScript(duel,'exploring-chaininfo-api.lua','CHAININFO_TARGET_PLAYER=9 CHAININFO_TARGET_PARAM=10'));
    core.startDuel(duel);
+   let chapterRevealed=false,chapterReturned=false;
    let auditTurn=0,familyTriggers=0,step=0,done=false,opponentTurn=false,quickUsed=false,attacked=false,opponentActivated=false,secondSpell=false,recoveredAmount=0,recoverySeen=false,protectionChecked=false,burnDamage=0,revengeDamage=0,diceRoll=0,sharedChainActive=false,sharedChainChecked=false,placedResource=false;
    const discardRevealed=new Set();
+   let musicaleNegated=false;
    let musicaleDraw=0,musicaleReveal=0,musicaleBottom=0,musicaleResponse=0,musicaleSearchOffers=0;
    const zaoRecovery=[],zaokaConfirmed=[];
    let nordbarChain=false,nordbarNegated=0,venaticiAttacks=0;
@@ -2639,7 +2681,11 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
     const state=core.duelProcess(duel),messages=core.duelGetMessage(duel);
     assert(!logs.some(x=>x.type===0),logs.map(x=>x.message).join('\n'));
     for(const m of messages){
-     if((t.formationTiming||t.formationMultiChain)&&[M.CHAINING,M.CHAIN_SOLVING,M.CHAIN_SOLVED,M.SPSUMMONING,M.SPSUMMONED].includes(m.type))formationTimingTrace.push(m);
+     if(t.chapterNative==='GY leave and return'&&m.type===M.MOVE&&m.card===extinction&&m.from.location===B&&m.to.location===G)chapterReturned=true;
+     if(t.chapterNative&&m.type===M.CONFIRM_CARDS&&m.player===1&&m.cards.some(c=>c.code===dysmandr))chapterRevealed=true;
+     if(t.musicaleNegation&&m.type===M.SPSUMMONING)throw Error('Negated effect unexpectedly summoned a monster');
+     if(t.musicaleNegation&&m.type===(t.musicaleNegation==='activation'?M.CHAIN_NEGATED:M.CHAIN_DISABLED))musicaleNegated=true;
+     if((t.formationTiming||t.formationMultiChain||t.formationLinkReset)&&[M.NEW_TURN,M.CHAINING,M.CHAIN_SOLVING,M.CHAIN_SOLVED,M.SPSUMMONING,M.SPSUMMONED].includes(m.type))formationTimingTrace.push(m);
      if(t.zaokaExcavation&&m.type===M.CONFIRM_DECKTOP)zaokaConfirmed.push(m.cards.length);
      if(t.zaokaExcavation&&m.type===M.SHUFFLE_DECK&&m.player===0)zaokaShuffles++;
      if(t.melvilleReceipt&&m.type===M.CONFIRM_CARDS&&m.player===1)
@@ -2762,6 +2808,14 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
      else if(t.lokaeoExternal&&auditTurn<(t.lokaeoObserveUntil??lokaeoRevivalTurn)||t.lokaeoRecycle==='decline-revive'&&opponentActivated&&auditTurn<4)respond(R.SELECT_IDLECMD,{action:A.TO_EP,index:0});
      else if(t.lokaeoStandby&&opponentActivated&&auditTurn<3)respond(R.SELECT_IDLECMD,{action:A.TO_EP,index:0});
      else if(t.battle&&!attacked)respond(R.SELECT_IDLECMD,{action:(t.galacticaLeave||t.galacticaOwnBattle?auditTurn>=3:opponentTurn)?A.TO_BP:A.TO_EP,index:0});
+     else if(t.chapterNative&&auditTurn>=3){
+      if(t.chapterNative==='GY leave and return')assert(chapterReturned,'Actual banish and return');
+      assert.equal(core.duelQueryLocation(duel,{flags:Q.CODE,controller:0,location:D}).filter(Boolean).some(c=>c.code===extinction),!['no Extinction','redirected send','GY leave and return'].includes(t.chapterNative),'Extinction in Deck after End Phase');
+      assert.equal(core.duelQueryLocation(duel,{flags:Q.CODE,controller:0,location:G}).filter(Boolean).some(c=>c.code===extinction),t.chapterNative==='GY leave and return','Extinction GY location after End Phase');
+      if(t.chapterNative==='redirected send')assert(core.duelQueryLocation(duel,{flags:Q.CODE,controller:0,location:B}).filter(Boolean).some(c=>c.code===extinction),'Redirected Extinction remained banished');
+
+      done=true;
+     }
      else if((t.musicaleSearch||t.opponent||t.rewrite||t.endRecovery||t.tempLevel==='expiry'||t.statExpiry)&&!opponentTurn&&!(t.supremacyReturn&&opponentActivated)&&!(t.lokaeoStandby&&auditTurn>=3))respond(R.SELECT_IDLECMD,{action:A.TO_EP,index:0});
      else if(t.musicaleSearch==='success'&&auditTurn===2){
       assert(!p.activates.some(x=>x.code===wing),'Same-name activation is forbidden during the next turn');
@@ -2786,6 +2840,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
        const c=core.duelQueryLocation(duel,{flags:Q.CODE|Q.OVERLAY_CARD,controller:0,location:F}).filter(Boolean).find(x=>x.code===urphiel);
        assert.equal(c.overlayCards.length,t.negateMode==='no-companion'?1:0,'Detach cost and illegal-activation boundaries');
       }
+      if(t.chapterNative==='legal')assert(!core.duelQueryLocation(duel,{flags:Q.CODE,controller:1,location:F}).filter(Boolean).some(c=>c.code===token),'Opponent Token was Tributed');
       if(t.rewrite&&!t.melissaTurn&&!t.lokaeoRecycle)assert.equal(familyTriggers,t.noRewrite?0:1,'Effect rewrite activation matches available resources');
       if(t.rewrite&&t.family===grayshade&&!t.reset&&!t.blockedRecipient)assert(!core.duelQueryLocation(duel,{flags:Q.CODE,controller:0,location:G}).filter(Boolean).some(x=>x.code===spell),'Target Spell did not leave the GY');
       if(t.endRecovery){assert.equal(familyTriggers,t.materials===2&&!t.noRecoveryTarget?1:0,'End Phase activation legality');const c=core.duelQueryLocation(duel,{flags:Q.CODE|Q.OVERLAY_CARD,controller:0,location:F}).filter(Boolean).find(x=>x.code===grayshade);assert.equal(c.overlayCards.length,t.materials===2&&!t.noRecoveryTarget?0:t.materials,'Two material cost');}
@@ -2886,7 +2941,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
       if(t.battleTactics){
        const stats=(code,controller)=>core.duelQueryLocation(duel,{flags:Q.CODE|Q.ATTACK|Q.DEFENSE,controller,location:F})
         .flatMap(c=>c?.code===code?[c.attack,c.defense]:[]);
-       const factor=['expires','opponent turn'].includes(t.battleTactics)?1:t.option===0?0:2;
+       const factor=['expires','opponent turn'].includes(t.battleTactics)?1:t.battleTactics==='copy limit'?4:t.option===0?0:2;
        assert.deepEqual(stats(dark,1),t.battleTactics==='opponent leaves'?[]:[700*factor,300*factor]);
        assert.deepEqual(stats(wing,1),[800*factor,400*factor]);
        assert.deepEqual(stats(trap,0),[600,200],'Own monster stats are unchanged');
@@ -2997,7 +3052,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
       if(t.lokaeoXyz&&t.expectedFamilyUses){
        if(t.lokaeoXyz==='upper')assert(lokaeoSummonedBeforeLower&&!emmaCounterChained,'Native Xyz follows Link 2 without a summon-negation response');
        else assert(emmaXyzAfterChain,'Lokaeo Xyz Summon follows the resolving chain');
-       if(t.lokaeoXyz==='counter')assert(emmaCounterChained,'Summon-negating Trap activates in Lokaeo’s native Xyz window');
+       if(t.lokaeoXyz==='counter')assert(emmaCounterChained,'Summon-negating Trap activates in Lokaeoâ€™s native Xyz window');
        else{
         const xyz=core.duelQueryLocation(duel,{flags:Q.CODE|Q.OVERLAY_CARD,controller:0,location:F}).find(x=>x?.code===231825514);
         assert.deepEqual(xyz?.overlayCards.slice().sort(),[body,t.family].sort(),'Lokaeo itself must be attached');
@@ -3070,6 +3125,11 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
        const queryLoc=loc===L.FZONE?T:loc;
        assert(core.duelQueryLocation(duel,{flags:Q.CODE,controller:player,location:queryLoc}).filter(Boolean).some(x=>x.code===id),'Missing '+id+' in '+loc+' for player '+player);
       }
+      if(t.chapterNative){
+       assert.equal(chapterRevealed,!t.noRewrite,'Dysmandr was shown to opponent');
+       respond(R.SELECT_IDLECMD,{action:A.TO_EP});
+       break;
+      }
       done=true;
      }
      break;
@@ -3085,7 +3145,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
     case M.SELECT_CHAIN:{
      if(t.preparationTargetInterrupt&&p.player===1){const i=p.selects.findIndex(c=>c.code===dark);if(i>=0){respond(R.SELECT_CHAIN,{index:i});break;}}
      if(t.preparationNegation&&p.player===1){const i=p.selects.findIndex(c=>c.code===dark);if(i>=0){respond(R.SELECT_CHAIN,{index:i});break;}}
-     if(t.formationInterrupt&&p.player===1){const i=p.selects.findIndex(c=>c.code===dark);if(i>=0){respond(R.SELECT_CHAIN,{index:i});break;}}
+     if((t.formationInterrupt||t.musicaleNegation)&&p.player===1){const i=p.selects.findIndex(c=>c.code===dark);if(i>=0){respond(R.SELECT_CHAIN,{index:i});break;}}
      if(t.melissaTurn&&opponentTurn&&opponentActivated&&p.player===0&&familyTriggers===1){
       const index=p.selects.findIndex(c=>c.code===t.family);
       if(index>=0){respond(R.SELECT_CHAIN,{index});break;}
@@ -3275,7 +3335,21 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
     default:throw Error('Unhandled '+JSON.stringify(p));
     }
    }
-   assert(done,'Step limit');if(t.formationMultiChain){const begin=formationTimingTrace.findIndex(m=>m.type===M.CHAINING&&m.code===formation&&m.chain_size===2),solved=formationTimingTrace.findIndex((m,i)=>i>begin&&m.type===M.CHAIN_SOLVED&&m.chain_size===2),summon=formationTimingTrace.findIndex((m,i)=>i>solved&&m.type===M.SPSUMMONING&&m.code===link),lower=formationTimingTrace.findIndex((m,i)=>i>solved&&m.type===M.CHAIN_SOLVING&&m.chain_size===1);assert(begin>=0&&solved>begin&&summon>solved&&lower>summon,'Link Summon should follow Formation before lower chain resolves');fs.writeFileSync(path.resolve(__dirname,'../output/fresh-ccg-september/formation-link-multichain.json'),JSON.stringify(formationTimingTrace,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');}if(t.formationTiming){const begin=formationTimingTrace.findIndex(m=>m.type===M.CHAINING&&m.code===formation),solved=formationTimingTrace.findIndex((m,i)=>i>begin&&m.type===M.CHAIN_SOLVED),summon=formationTimingTrace.findIndex((m,i)=>i>begin&&m.type===M.SPSUMMONING&&m.code===link);assert(begin>=0&&solved>begin&&summon>solved,'Link Summon must follow resolution of Formation');fs.writeFileSync(path.resolve(__dirname,'../output/fresh-ccg-september/formation-link-timing.json'),JSON.stringify(formationTimingTrace,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');}results.push({name:t.name,status:'PASS',...(t.joyousDice?{roll:diceRoll}:{})});console.log('PASS',t.name);
+   assert(done,'Step limit');
+   if(t.musicaleNegation)assert(musicaleNegated,'The expected negation occurred');
+   if(t.formationLinkReset){
+    let turn=0;
+    let pending=false;
+    const completedTurns=[];
+    for(const message of formationTimingTrace){
+     if(message.type===M.NEW_TURN)turn++;
+     if(message.type===M.SPSUMMONING)pending=message.code===link;
+     if(message.type===M.SPSUMMONED&&pending){completedTurns.push(turn);pending=false;}
+    }
+    assert.deepEqual(completedTurns,[1,3],'Both Formation triggers complete a Link Summon on separate own turns');
+    fs.writeFileSync(path.resolve(__dirname,'../output/fresh-ccg-september/formation-link-reset-current.json'),JSON.stringify(formationTimingTrace,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');
+   }
+   if(t.formationMultiChain){const begin=formationTimingTrace.findIndex(m=>m.type===M.CHAINING&&m.code===formation&&m.chain_size===2),solved=formationTimingTrace.findIndex((m,i)=>i>begin&&m.type===M.CHAIN_SOLVED&&m.chain_size===2),summon=formationTimingTrace.findIndex((m,i)=>i>solved&&m.type===M.SPSUMMONING&&m.code===link),lower=formationTimingTrace.findIndex((m,i)=>i>solved&&m.type===M.CHAIN_SOLVING&&m.chain_size===1);assert(begin>=0&&solved>begin&&summon>solved&&lower>summon,'Link Summon should follow Formation before lower chain resolves');fs.writeFileSync(path.resolve(__dirname,'../output/fresh-ccg-september/formation-link-multichain.json'),JSON.stringify(formationTimingTrace,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');}if(t.formationTiming){const begin=formationTimingTrace.findIndex(m=>m.type===M.CHAINING&&m.code===formation),solved=formationTimingTrace.findIndex((m,i)=>i>begin&&m.type===M.CHAIN_SOLVED),summon=formationTimingTrace.findIndex((m,i)=>i>begin&&m.type===M.SPSUMMONING&&m.code===link);assert(begin>=0&&solved>begin&&summon>solved,'Link Summon must follow resolution of Formation');fs.writeFileSync(path.resolve(__dirname,'../output/fresh-ccg-september/formation-link-timing.json'),JSON.stringify(formationTimingTrace,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');}results.push({name:t.name,status:'PASS',...(t.joyousDice?{roll:diceRoll}:{})});console.log('PASS',t.name);
   }catch(e){failures++;results.push({name:t.name,status:'FAIL',error:e.message});console.log('FAIL',t.name,e.message);}
   finally{core.destroyDuel(duel);}
  }
@@ -3285,7 +3359,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
   const file=code===84815190&&testCases.some(t=>t.stockNegationControl)?path.join(omega,'c'+code+'.lua'):process.env.CCG_NAUTICA_CANDIDATE&&[259797813,248946297,259941091].includes(code)?path.resolve(__dirname,'../public/CCG Downloads/CCG_Scripts','c'+code+'.lua'):path.join(installed,'c'+code+'.lua');
   files.set(code,{file,sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')});
  }
- if(!process.env.CCG_TEST_SOURCE)fs.writeFileSync(path.resolve(__dirname,'../output/fresh-ccg-september',process.argv.includes('--bauba-revival-only')?'bauba-revival-installed.json':process.argv.includes('--nordbar-negation-protection-probe')?'nordbar-negation-protection-probe.json':process.argv.includes('--formation-only')?'formation-installed.json':process.argv.includes('--battle-tactics-only')?'battle-tactics-installed.json':process.argv.includes('--venatici-only')?'venatici-installed.json':process.argv.includes('--galactica-battle-only')?'galactica-battle-installed.json':process.argv.includes('--bauba-receipt-only')?'bauba-receipt-installed.json':process.argv.includes('--bauba-summon-only')?'bauba-summon-installed.json':process.argv.includes('--shrine-placement-only')?'shrine-placement-installed.json':process.argv.includes('--huangjin-only')?'huangjin-installed.json':process.argv.includes('--chunyin-only')?'chunyin-installed.json':process.argv.includes('--bojin-only')?'bojin-installed.json':process.argv.includes('--zao-only')?'zao-installed.json':process.argv.includes('--koai-only')?'koai-installed.json':process.argv.includes('--lokaeo-recycle-only')?'lokaeo-recycle-installed.json':process.argv.includes('--lokaeo-xyz-only')?'lokaeo-xyz-installed.json':process.argv.includes('--adventures-overlay-only')?'adventures-overlay-installed.json':process.argv.includes('--backwashing-boundaries-only')?'backwashing-boundaries-installed.json':process.argv.includes('--exploring-boundaries-only')?'exploring-boundaries-installed.json':process.argv.includes('--melissa-quick-only')?'melissa-quick-installed.json':process.argv.includes('--melissa-recipe-only')?'melissa-recipe-installed.json':process.argv.includes('--melissa-protection-only')?'melissa-protection-installed.json':process.argv.includes('--zephorion-receipt-only')?'zephorion-receipt.json':process.argv.includes('--add-or-send-only')?'add-or-send.json':process.argv.includes('--alternative-receipt-only')?'alternative-receipt.json':process.argv.includes('--melville-receipt-only')?'melville-receipt.json':process.argv.includes('--single-deck-successor-only')?'single-deck-successor.json':process.argv.includes('--galactica-leave-only')?'galactica-leave.json':process.argv.includes('--grouped-deck-draw-only')?'grouped-deck-draw.json':process.argv.includes('--single-deck-draw-only')?'single-deck-draw.json':process.argv.includes('--shards-empty-hand-only')?'shards-empty-hand.json':process.argv.includes('--exact-deck-return-only')?'exact-deck-return.json':process.argv.includes('--windborne-reveal-only')?'windborne-reveal.json':process.argv.includes('--janna-search-only')?'janna-search.json':process.argv.includes('--bria-recycle-only')?'bria-recycle.json':process.argv.includes('--dependent-draw-only')?'dependent-draw-receipt.json':process.argv.includes('--search-discard-only')?'search-discard-receipt.json':process.argv.includes('--own-search-only')?'nautica-own-search.json':process.argv.includes('--musicale-stock-probe')?'musicale-stock-probe.json':process.argv.includes('--emma-only')?'emma-installed.json':process.argv.includes('--harmony-only')?'harmony-installed.json':process.argv.includes('--musicale-only')?'musicale-installed.json':process.argv.includes('--stain-tribute-only')?'stain-tribute-installed.json':process.argv.includes('--claw-self-only')?'claw-self-installed.json':process.argv.includes('--self-overlay-necro-only')?'self-overlay-necro-installed.json':process.argv.includes('--aero-necro-only')?'aero-necro-installed.json':process.argv.includes('--ghostrick-destination-only')?'ghostrick-destination-installed.json':process.argv.includes('--oni-quick-only')?'oni-quick-installed.json':process.argv.includes('--field-recovery-family-only')?'field-recovery-family-installed.json':'current-installed-effects-regression.json'),JSON.stringify({
+ if(!process.env.CCG_TEST_SOURCE)fs.writeFileSync(path.resolve(__dirname,'../output/fresh-ccg-september',process.argv.includes('--chapter-only')?'chapter-focused.json':process.argv.includes('--bauba-revival-only')?'bauba-revival-installed.json':process.argv.includes('--nordbar-negation-protection-probe')?'nordbar-negation-protection-probe.json':process.argv.includes('--formation-only')?'formation-installed.json':process.argv.includes('--battle-tactics-only')?'battle-tactics-installed.json':process.argv.includes('--venatici-only')?'venatici-installed.json':process.argv.includes('--galactica-battle-only')?'galactica-battle-installed.json':process.argv.includes('--bauba-receipt-only')?'bauba-receipt-installed.json':process.argv.includes('--bauba-summon-only')?'bauba-summon-installed.json':process.argv.includes('--shrine-placement-only')?'shrine-placement-installed.json':process.argv.includes('--huangjin-only')?'huangjin-installed.json':process.argv.includes('--chunyin-only')?'chunyin-installed.json':process.argv.includes('--bojin-only')?'bojin-installed.json':process.argv.includes('--zao-only')?'zao-installed.json':process.argv.includes('--koai-only')?'koai-installed.json':process.argv.includes('--lokaeo-recycle-only')?'lokaeo-recycle-installed.json':process.argv.includes('--lokaeo-xyz-only')?'lokaeo-xyz-installed.json':process.argv.includes('--adventures-overlay-only')?'adventures-overlay-installed.json':process.argv.includes('--backwashing-boundaries-only')?'backwashing-boundaries-installed.json':process.argv.includes('--exploring-boundaries-only')?'exploring-boundaries-installed.json':process.argv.includes('--melissa-quick-only')?'melissa-quick-installed.json':process.argv.includes('--melissa-recipe-only')?'melissa-recipe-installed.json':process.argv.includes('--melissa-protection-only')?'melissa-protection-installed.json':process.argv.includes('--zephorion-receipt-only')?'zephorion-receipt.json':process.argv.includes('--add-or-send-only')?'add-or-send.json':process.argv.includes('--alternative-receipt-only')?'alternative-receipt.json':process.argv.includes('--melville-receipt-only')?'melville-receipt.json':process.argv.includes('--single-deck-successor-only')?'single-deck-successor.json':process.argv.includes('--galactica-leave-only')?'galactica-leave.json':process.argv.includes('--grouped-deck-draw-only')?'grouped-deck-draw.json':process.argv.includes('--single-deck-draw-only')?'single-deck-draw.json':process.argv.includes('--shards-empty-hand-only')?'shards-empty-hand.json':process.argv.includes('--exact-deck-return-only')?'exact-deck-return.json':process.argv.includes('--windborne-reveal-only')?'windborne-reveal.json':process.argv.includes('--janna-search-only')?'janna-search.json':process.argv.includes('--bria-recycle-only')?'bria-recycle.json':process.argv.includes('--dependent-draw-only')?'dependent-draw-receipt.json':process.argv.includes('--search-discard-only')?'search-discard-receipt.json':process.argv.includes('--own-search-only')?'nautica-own-search.json':process.argv.includes('--musicale-stock-probe')?'musicale-stock-probe.json':process.argv.includes('--emma-only')?'emma-installed.json':process.argv.includes('--harmony-only')?'harmony-installed.json':process.argv.includes('--musicale-only')?'musicale-installed.json':process.argv.includes('--stain-tribute-only')?'stain-tribute-installed.json':process.argv.includes('--claw-self-only')?'claw-self-installed.json':process.argv.includes('--self-overlay-necro-only')?'self-overlay-necro-installed.json':process.argv.includes('--aero-necro-only')?'aero-necro-installed.json':process.argv.includes('--ghostrick-destination-only')?'ghostrick-destination-installed.json':process.argv.includes('--oni-quick-only')?'oni-quick-installed.json':process.argv.includes('--field-recovery-family-only')?'field-recovery-family-installed.json':'current-installed-effects-regression.json'),JSON.stringify({
   scope:'Listed OCGCore scenarios with installed scripts and installed card data. Neutral fixture resources and API adapters are used. Full-card and live Omega verification remain open.',
   compatibility:'Legacy Link and fixture Xyz argument translation and procedures, selected chain target mapping, basic Level 12 Xyz material eligibility/selection bridge for ordinary fixture monsters, ordinary fixture overlay eligibility. Graydeux alternate Xyz cases isolate that procedure from the unsupported ordinary Xyz API.',
   pendingCases:['A Stainless Story: --story-shuffle-probe tests whether copied self-shuffle must move the activating Spell instead of the sent monster; current source moves the sent monster. Ruling/intent unresolved.','Ghostrick Oni: the printed Xyz Summon wording and the existing field-to-material implementation still need reconciliation.', 'Sarifiel: hypothetical effect immunity of a GY material. The --grave-immune-probe reproduces attachment; expected ruling needs confirmation before a production change.'],

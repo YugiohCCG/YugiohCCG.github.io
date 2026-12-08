@@ -1,6 +1,7 @@
 local s,id=GetID()
 local STRING_ID=132902471
 local SET_GALACTICA=0x9c9
+local SEND_COST_LIMIT=id+100
 function s.initial_effect(c)
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
@@ -12,7 +13,6 @@ function s.initial_effect(c)
 	e1:SetCategory(CATEGORY_TOGRAVE+CATEGORY_ATKCHANGE)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
-	e1:SetCountLimit(1,id)
 	e1:SetCondition(function(e,tp) return Duel.IsTurnPlayer(tp) end)
 	e1:SetCost(s.cost)
 	e1:SetOperation(s.activate)
@@ -30,10 +30,12 @@ end
 function s.costfilter(c) return c:IsSetCard(SET_GALACTICA) and c:IsType(TYPE_SPELL+TYPE_TRAP) and not c:IsCode(id) and c:IsAbleToGraveAsCost() end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
-	if Duel.IsExistingMatchingCard(s.costfilter,tp,LOCATION_DECK,0,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(STRING_ID,2)) then
+	if Duel.GetFlagEffect(tp,SEND_COST_LIMIT)==0 and Duel.IsExistingMatchingCard(s.costfilter,tp,LOCATION_DECK,0,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(STRING_ID,2)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
 		local tc=Duel.SelectMatchingCard(tp,s.costfilter,tp,LOCATION_DECK,0,1,1,nil):GetFirst()
-		Duel.SendtoGrave(tc,REASON_COST)
+		if tc and Duel.SendtoGrave(tc,REASON_COST)>0 then
+			Duel.RegisterFlagEffect(tp,SEND_COST_LIMIT,RESET_PHASE+PHASE_END,0,1)
+		end
 	end
 end
 function s.activate(e,tp)

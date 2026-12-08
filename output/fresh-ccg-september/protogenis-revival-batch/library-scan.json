@@ -1,0 +1,76 @@
+{
+  "cardsScanned": 703,
+  "matches": [
+    {
+      "passcode": 235051048,
+      "name": "Ursarctic Octantis",
+      "restriction": "Must be Special Summoned (from your Extra Deck) by sending 2 monsters you control with a Level difference of 1 to the GY (1 Tuner and 1 non-Tuner)",
+      "registration": "\t--Cannot be Synchro Summoned\r\n\tlocal e0=Effect.CreateEffect(c)\r\n\te0:SetType(EFFECT_TYPE_SINGLE)\r\n\te0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\r\n\te0:SetCode(EFFECT_SPSUMMON_CONDITION)\r\n\tc:RegisterEffect(e0)\r\n\t--Must be Special Summoned by sending 2 monsters with a Level difference of 1\r\n\tlocal e1=Effect.CreateEffect(c)\r\n\te1:SetType(EFFECT_TYPE_FIELD)\r\n\te1:S",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 244921711,
+      "name": "Ursarctic Hextanius",
+      "restriction": "Must be Special Summoned (from your Extra Deck) by sending 2 \"Ursarctic\" monsters you control with a Level difference of 6 to the GY",
+      "registration": "\t--Cannot be Synchro Summoned\r\n\tlocal e0=Effect.CreateEffect(c)\r\n\te0:SetType(EFFECT_TYPE_SINGLE)\r\n\te0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\r\n\te0:SetCode(EFFECT_SPSUMMON_CONDITION)\r\n\tc:RegisterEffect(e0)\r\n\t--Must be Special Summoned by sending 2 \"Ursarctic\" monsters with a Level difference of 6\r\n\tlocal e1=Effect.CreateEffect(c)\r\n\te1:SetType(EFFECT_TYPE_F",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 249093610,
+      "name": "Ursarctic Nordbar",
+      "restriction": "Must be Special Summoned (from your Extra Deck) by sending 2 monsters you control with a Level difference of 7 to the GY (1 Level 8 or higher Tuner and 1 non-Tuner Synchro Monster)",
+      "registration": "\t--Cannot be Synchro Summoned\r\n\tlocal e0=Effect.CreateEffect(c)\r\n\te0:SetType(EFFECT_TYPE_SINGLE)\r\n\te0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\r\n\te0:SetCode(EFFECT_SPSUMMON_CONDITION)\r\n\tc:RegisterEffect(e0)\r\n\t--Must be Special Summoned by sending 2 monsters with a Level difference of 7\r\n\tlocal e1=Effect.CreateEffect(c)\r\n\te1:SetType(EFFECT_TYPE_FIELD)\r\n\te1:S",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 259920959,
+      "name": "Aquamarine Reef Hapalochlaena",
+      "restriction": "Must be Fusion Summoned",
+      "registration": "d,2,2)\n\t--Must be Fusion Summoned\n\tlocal e1=Effect.CreateEffect(c)\n\te1:SetType(EFFECT_TYPE_SINGLE)\n\te1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\n\te1:SetCode(EFFECT_SPSUMMON_CONDITION)\n\te1:SetValue(aux.fuslimit)\n\tc:RegisterEffect(e1)\n\t--Unaffected by other card effects\n\tlocal e2=Effect.CreateEffect(c)\n\te2:SetType(EFFECT_TYPE_SINGLE)\n\te2:SetCode(EFFECT_IMMUNE",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 239179363,
+      "name": "Scarstech Kaiser",
+      "restriction": "Must be Special Summoned (from your hand or GY) by banishing 3 DARK monsters from your GY, including at least 2 \"Scarstech\" monsters with different names",
+      "registration": "\r\n\tc:SetUniqueOnField(1,0,id)\r\n\tlocal e0=Effect.CreateEffect(c)\r\n\te0:SetType(EFFECT_TYPE_SINGLE)\r\n\te0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\r\n\te0:SetCode(EFFECT_SPSUMMON_CONDITION)\r\n\te0:SetValue(aux.FALSE)\r\n\tc:RegisterEffect(e0)\r\n\tlocal e1=Effect.CreateEffect(c)\r\n\te1:SetType(EFFECT_TYPE_FIELD)\r\n\te1:SetCode(EFFECT_SPSUMMON_PROC)\r\n\te1:SetProperty(EFFECT_FL",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 221827483,
+      "name": "To Protogenis Intergalataxiakos",
+      "restriction": "Must be Fusion Summoned using \"Fusion Intergalactica\"",
+      "registration": "eturn mc:IsFusionAttribute(ATTRIBUTE_LIGHT) and mc:IsRace(RACE_GALAXY) end,true) c:EnableReviveLimit()\n\tlocal e0=Effect.CreateEffect(c) e0:SetType(EFFECT_TYPE_SINGLE) e0:SetCode(EFFECT_SPSUMMON_CONDITION) e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE) e0:SetValue(s.splimit) c:RegisterEffect(e0)\n\tlocal e1=Effect.CreateEffect(c) e1:SetType(EFFECT_TYPE_FIELD) e1",
+      "review": "Confirmed Extra Deck-only restriction allowed ordinary revival. Repaired with explicit delayed self-revival exception."
+    },
+    {
+      "passcode": 259352030,
+      "name": "Thunder Dragon Behemoth",
+      "restriction": "Must be either Fusion Summoned, or Special Summoned by banishing 1 Thunder monster from your hand and 1 Thunder monster you control, except \"Thunder Dragon Behemoth\" (in which case you do not use \"Polymerization\")",
+      "registration": "Summoned by its own procedure\r\n\tlocal e1=Effect.CreateEffect(c)\r\n\te1:SetType(EFFECT_TYPE_SINGLE)\r\n\te1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\r\n\te1:SetCode(EFFECT_SPSUMMON_CONDITION)\r\n\te1:SetValue(aux.fuslimit)\r\n\tc:RegisterEffect(e1)\r\n\t--If Special Summoned: add up to 2 \"Thunder Dragon\" cards, then discard 1\r\n\tlocal e2=Effect.CreateEffect(c)\r\n\te2:SetDescri",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 259221974,
+      "name": "Melantha, Keeper of Lamentations",
+      "restriction": "Must be Special Summoned by its own effect",
+      "registration": "_SPSUMMON_SUCCESS); ge:SetOperation(s.exmark); Duel.RegisterEffect(ge,0) end\r\n c:EnableReviveLimit(); local e0=Effect.CreateEffect(c); e0:SetType(EFFECT_TYPE_SINGLE); e0:SetCode(EFFECT_SPSUMMON_CONDITION); e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE); e0:SetValue(function(e,se) return se and se:GetHandler()==e:GetHandler() end); c:RegisterEffect(e0)\r\n local",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 284636666,
+      "name": "Aquamarine Bubble Colony",
+      "restriction": "Must be either Fusion Summoned, or Special Summoned (from your Extra Deck) by banishing the above cards from your GY",
+      "registration": "ionop)\r\n c:RegisterEffect(e0)\r\n local e1=Effect.CreateEffect(c)\r\n e1:SetType(EFFECT_TYPE_SINGLE)\r\n e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\r\n e1:SetCode(EFFECT_SPSUMMON_CONDITION)\r\n e1:SetValue(aux.fuslimit)\r\n c:RegisterEffect(e1)\r\n local e2=Effect.CreateEffect(c)\r\n e2:SetDescription(aux.Stringid(MSG_ID,0))\r\n e2:SetType(EFFECT_TYPE_FIELD)\r\n e2:SetCode(E",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    },
+    {
+      "passcode": 238272438,
+      "name": "Terror Blossom from Underroot",
+      "restriction": "Must be either Fusion Summoned, or Special Summoned by banishing the above cards from your GY, but you can only Special Summon \"Terror Blossom from Underroot\" this way once per turn",
+      "registration": "RegisterEffect(p)\r\n local limit=Effect.CreateEffect(c)\r\n limit:SetType(EFFECT_TYPE_SINGLE)\r\n limit:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)\r\n limit:SetCode(EFFECT_SPSUMMON_CONDITION)\r\n limit:SetValue(aux.fuslimit)\r\n c:RegisterEffect(limit)\r\n local e1=Effect.CreateEffect(c)\r\n e1:SetDescription(aux.Stringid(MSG_ID,0))\r\n e1:SetCategory(CATEGORY_TOHAND+CATEGOR",
+      "review": "Special Summon condition is not limited to the Extra Deck. No match for this defect."
+    }
+  ],
+  "reference": "https://www.yugioh-card.com/eu/play/understanding-card-text/part-5-special-summons/"
+}
