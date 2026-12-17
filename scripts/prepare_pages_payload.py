@@ -5,12 +5,25 @@ from render_search_pages import render_search_pages
 
 ROOT=Path(__file__).resolve().parents[1]
 MAX_PAGES_BYTES=1_000_000_000
+# Design-generation originals retained in public/assets for future editing.
+# Website catalog and components use the finished promotional images instead.
+SOURCE_ONLY_ASSETS=(
+    'assets/sets/Veil_of_Eternity_Promo_AI_Generation_4x5.png',
+    'assets/sets/Veil_of_Eternity_Promo_AI_Generation.png',
+)
 
 def prepare_pages_payload(dist: Path, manifest: dict) -> tuple[int,int]:
     dist=dist.resolve()
     published={row['path'] for row in manifest['files']}
     external={row['path'] for row in manifest['files'] if row.get('url')}
     removed=0
+    for relative in SOURCE_ONLY_ASSETS:
+        path=dist/relative
+        if not path.resolve().is_relative_to(dist):
+            raise ValueError('Source asset is outside the Pages build')
+        if path.is_file():
+            path.unlink()
+            removed+=1
     for path in (dist/'CCG Downloads').rglob('YGO_Omega_*.zip'):
         relative=path.relative_to(dist).as_posix()
         if relative in external or relative not in published:
@@ -27,4 +40,4 @@ def prepare_pages_payload(dist: Path, manifest: dict) -> tuple[int,int]:
 if __name__=='__main__':
     manifest=json.loads((ROOT/'public/data/release-manifest.json').read_text(encoding='utf8'))
     removed,size=prepare_pages_payload(ROOT/'dist',manifest)
-    print(f'Pages build: {size:,} bytes; {removed} external or duplicate archives excluded')
+    print(f'Pages build: {size:,} bytes; {removed} source assets or external/duplicate archives excluded')

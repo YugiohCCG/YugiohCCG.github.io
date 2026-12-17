@@ -38,7 +38,7 @@ function s.initial_effect(c)
 	e4:SetCode(EVENT_CHAINING)
 	e4:SetRange(LOCATION_SZONE)
 	e4:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e4:SetCondition(function(e,tp,eg,ep,ev) return ev==20 end)
+	e4:SetCondition(function(e,tp,eg,ep,ev,re) return ev==20 and re:IsHasType(EFFECT_TYPE_ACTIVATE) end)
 	e4:SetOperation(function(e,tp) Duel.Win(tp,WIN_REASON_SCARSTECH_CIRCUIT) end)
 	c:RegisterEffect(e4)
 end
@@ -79,7 +79,7 @@ function s.atkop(e,tp)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(opt==0 and EFFECT_UPDATE_ATTACK or EFFECT_UPDATE_DEFENSE)
 		e1:SetValue(-100)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 		tc:RegisterEffect(e1)
 	end
 end

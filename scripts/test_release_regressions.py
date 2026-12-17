@@ -31,14 +31,23 @@ class ReleaseRegressionTest(unittest.TestCase):
     def test_pages_keeps_local_downloads_and_excludes_external_and_duplicate_archives(self):
         with tempfile.TemporaryDirectory() as tmp:
             dist=Path(tmp); folder=dist/"CCG Downloads";folder.mkdir()
-            (dist/"index.html").write_text("<html>site</html>")
+            (dist/"index.html").write_text((ROOT/'index.html').read_text(encoding='utf-8'),encoding='utf-8')
             for name in ["YGO_Omega_Images_v1.zip","YGO_Omega_Holograms_v1.zip","YGO_Omega_Pics_v3 (1).zip"]:
                 (folder/name).write_bytes(b"payload")
             manifest={"files":[{"path":"CCG Downloads/YGO_Omega_Images_v1.zip"},{"path":"CCG Downloads/YGO_Omega_Holograms_v1.zip","url":"https://example.com/holograms.zip"}]}
+            designs=dist/'assets/sets'
+            designs.mkdir(parents=True)
+            for name in ['Veil_of_Eternity_Promo_AI_Generation_4x5.png','Veil_of_Eternity_Promo_AI_Generation.png','Veil_of_Eternity_Promo.jpg']:
+                (designs/name).write_bytes(b'image')
             removed,size=prepare_pages_payload(dist,manifest)
-            self.assertEqual(removed,2)
+            self.assertEqual(removed,4)
+            self.assertFalse((designs/'Veil_of_Eternity_Promo_AI_Generation_4x5.png').exists())
+            self.assertFalse((designs/'Veil_of_Eternity_Promo_AI_Generation.png').exists())
+            self.assertTrue((designs/'Veil_of_Eternity_Promo.jpg').exists())
             self.assertTrue((folder/"YGO_Omega_Images_v1.zip").exists())
-            self.assertEqual((dist/"404.html").read_bytes(),(dist/"index.html").read_bytes())
+            fallback=(dist/'404.html').read_text(encoding='utf-8')
+            self.assertIn('<title>Page not found | Yu-Gi-Oh! CCG</title>',fallback)
+            self.assertIn('<div id="root">',fallback)
             self.assertLess(size,1_000_000_000)
     def test_star_does_not_merge_into_gold_background(self):
         self.assertEqual(detect_star_count(ROOT/'public/assets/cards/Crow_of_Crying_Chaos.jpeg'),3)

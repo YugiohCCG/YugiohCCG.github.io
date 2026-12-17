@@ -70,7 +70,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=g:GetFirst()
 	if tc and Duel.SendtoHand(tc,nil,REASON_EFFECT)>0 and tc:IsLocation(LOCATION_HAND) then
 		Duel.ConfirmCards(1-tp,tc)
-		if tc:IsSetCard(SET_TO_PROTO) and tc:IsType(TYPE_MONSTER) then
+		if tc:IsSetCard(SET_TO_PROTO) and tc:IsType(TYPE_MONSTER) and Duel.IsPlayerCanDraw(tp,1) and Duel.SelectYesNo(tp,94) then
 			Duel.BreakEffect()
 			Duel.Draw(tp,1,REASON_EFFECT)
 		end

@@ -29,6 +29,8 @@ async function main(){
  add('Soprana is unavailable during its controller turn',[[soprana,H],[body,T]],[],[[soprana,H],[body,T]],{forbidden:soprana});
  add('Soprana bounces from field on Normal Summon',[[soprana,H],[fusion,E],[body,F,1]],[-soprana],[[fusion,G],[body,H,1]],{yes:true});
  add('Soprana bounces from GY on Special Summon',[[soprana,G],[helper,H],[fusion,E],[body,G,1]],[helper],[[fusion,G],[body,H,1]],{yes:true,op:'Duel.SpecialSummon(find('+soprana+',LOCATION_GRAVE),0,tp,tp,false,false,POS_FACEUP)'});
+ add('Soprana must send on Normal Summon even when bounce declined',[[soprana,H],[fusion,E],[body,F,1]],[-soprana],[[fusion,G],[body,F,1]],{declineSoprana:true});
+ add('Soprana must send on Special Summon even when bounce declined',[[soprana,G],[helper,H],[fusion,E],[body,G,1]],[helper],[[fusion,G],[body,G,1]],{declineSoprana:true,op:'Duel.SpecialSummon(find('+soprana+',LOCATION_GRAVE),0,tp,tp,false,false,POS_FACEUP)'});
  for(const loc of [H,G])add('Soprana summons equipped monster from '+(loc===H?'hand':'GY'),[[soprana,loc],[body,T]],[],[[body,F],[soprana,G]],{opponent:true});
  for(const loc of [D,B])add('Offertorium sets trap from '+(loc===D?'Deck':'banishment'),[[offer,G],[helper,H],[body,G],[trap,loc]],[helper,offer],[[offer,B],[trap,T]],{op:'Duel.Remove(find('+body+',LOCATION_GRAVE),POS_FACEUP,REASON_EFFECT)'});
  add('Offertorium GY effect blocks later non-LIGHT Fiend summons',[[offer,G],[helper,H],[helper,H],[body,G],[dark,G],[trap,D]],[helper,offer,helper],[[offer,B],[trap,T],[dark,G]],{op:'local c=find('+body+',LOCATION_GRAVE) if c then Duel.Remove(c,POS_FACEUP,REASON_EFFECT) else Duel.SpecialSummon(find('+dark+',LOCATION_GRAVE),0,tp,tp,false,false,POS_FACEUP) end'});
@@ -41,6 +43,14 @@ async function main(){
  for(const [code,loc,resource,target] of [[17827173,B,[wing,B],H],[18940725,H,[wing,D],H],[54334420,F,[wing,D],H],[80433039,H,[body,G,1],B],[80611581,H,[spell,D],H]]){
   add('Mythic Journey copies '+code,[[journey,H],[journey,H],[code,loc],resource],[journey],[[resource[0],target,resource[2]||0]],{copied:code,boss:code===54334420,forbidden:journey});
  }
+
+ add('Mythic Journey same name with second live search',[[journey,H],[journey,H],[18940725,H],[wing,D],[wing,D]],[journey],[[wing,H],[wing,D]],{copied:18940725,forbidden:journey});
+ add('Mythic Journey second name still legal',[[journey,H],[journey,H],[18940725,H],[80433039,H],[wing,D],[body,G,1]],[journey],[[wing,H],[body,G,1]],{copied:18940725,otherBird:80433039});
+ for(const loc of [F,B])add('Mythic Journey rejects hidden source '+loc,[[journey,H],[18940725,loc],[wing,D]],[],[[wing,D]],{copied:18940725,hiddenBird:true,forbidden:journey});
+ for(const loc of [G,D])add('Mythic Journey rejects wrong zone '+loc,[[journey,H],[18940725,loc],[wing,D]],[],[[wing,D]],{copied:18940725,forbidden:journey});
+ add('Mythic Journey declines replacement',[[journey,G],[helper,H],[wing,F]],[helper],[[journey,G],[wing,G]],{boss:true,op:'Duel.Destroy(find('+wing+',LOCATION_ONFIELD),REASON_EFFECT)'});
+ add('Mythic Journey rejects lower Level',[[journey,G],[helper,H],[wing,F]],[helper],[[journey,G],[wing,G]],{noYes:true,op:'Duel.Destroy(find('+wing+',LOCATION_ONFIELD),REASON_EFFECT)'});
+ add('Mythic Journey protects only one card',[[journey,G],[helper,H],[wing,F],[spell,T]],[helper],[[journey,B],[wing,F],[spell,G]],{boss:true,yes:true,pick:wing,op:'Duel.Destroy(Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_ONFIELD,0,nil),REASON_EFFECT)'});
  add('Mythic Journey grants the copied extra Normal Summon',[[journey,H],[18940725,H],[wing,D]],[journey],[[wing,F]],{copied:18940725,yes:true,pick:wing});
  add('Mythic Journey protects a Winged Beast in battle',[[journey,G],[wing,F],[dark,F,1]],[],[[journey,B],[wing,F]],{boss:true,battle:true,yes:true});
  for(const code of [spell,wing])add('Mythic Journey protects '+(code===spell?'a Floo Spell':'a high-Level Winged Beast'),[[journey,G],[helper,H],[code,code===spell?T:F]],[helper],[[journey,B],[code,code===spell?T:F]],{boss:true,yes:true,op:'Duel.Destroy(find('+code+',LOCATION_ONFIELD),REASON_EFFECT)'});
@@ -1796,7 +1806,8 @@ async function main(){
   if(t.xyzTrigger)put(body,{setcodes:[0x575d]});
   if(t.family===graydimm){put(wing,{setcodes:[0x575d]});put(link,{type:0x4000021,level:2,link_marker:0x20,setcodes:[0x575d]});}
   if(t.tokenMaterials)put(fusion,{type:0x4000021,level:2,link_marker:5,setcodes:[0x575d]});
-  put(engraver,{type:33,setcodes:fiend});if(t.copied)put(t.copied,{type:33,race:512n,setcodes:floo});
+  put(engraver,{type:33,setcodes:fiend});if(t.otherBird)put(t.otherBird,{type:33,race:512n,setcodes:floo});
+  if(t.copied)put(t.copied,{type:33,race:512n,setcodes:floo});
   if(t.materialGate){put(link,{type:0x4000021,level:2,link_marker:5});put(fusion,{type:0x4000021,level:2,link_marker:5,setcodes:[0x575d]});put(body,{type:0x800021,level:8,setcodes:[0x575d]});put(wing,{type:0x800021,level:8});}
   if(t.linkRecipe){
    put(body,{setcodes:t.invalidLinkMaterial==='archetype'?[]:[0x575d]});
@@ -2650,7 +2661,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
    const next={};
    const place=(code,location,player=0)=>{
     const key=player+':'+location,sequence=t.musicaleTranscend&&code===259797813?2:next[key]||0;next[key]=sequence+1;
-    core.duelNewCard(duel,{team:player,duelist:0,code,controller:player,location:location===L.FZONE?T:location,sequence:location===L.FZONE?5:location===T||location===F?sequence:0,position:(t.galacticaBattle==='destruction'||['destruction','two battles'].includes(t.venaticiBattle))&&code===dark?P.FACEUP_DEFENSE:t.galacticaBattle==='face-down recruit'&&code===body||t.chaosReturn==='face-down'&&code===wing||t.hextaniusRecycle==='face-down banishment'&&code===body||t.zaokaRecovery==='face-down banishment'&&code===body||t.oroSearch==='facedown'&&code===t.family||t.bojin==='facedown'&&code===body||(t.emma==='counter'||['counter','upper'].includes(t.lokaeoXyz))&&code===spell||t.cutiferSet&&code===wing||t.oniQuickRecipient===75367227&&code===dark&&location===T||location===E||location===D||t.myutantRecovery?.includes('facedown')&&location===B&&code===34572613||t.galaxixFieldRecovery?.includes('facedown')&&location===B&&code===body||t.setSourceSpell&&location===T&&code===t.family||t.banishedTrapFacedown&&location===B&&code===trap?P.FACEDOWN_DEFENSE:P.FACEUP_ATTACK});
+    core.duelNewCard(duel,{team:player,duelist:0,code,controller:player,location:location===L.FZONE?T:location,sequence:location===L.FZONE?5:location===T||location===F?sequence:0,position:t.hiddenBird&&code===t.copied?P.FACEDOWN_DEFENSE:(t.galacticaBattle==='destruction'||['destruction','two battles'].includes(t.venaticiBattle))&&code===dark?P.FACEUP_DEFENSE:t.galacticaBattle==='face-down recruit'&&code===body||t.chaosReturn==='face-down'&&code===wing||t.hextaniusRecycle==='face-down banishment'&&code===body||t.zaokaRecovery==='face-down banishment'&&code===body||t.oroSearch==='facedown'&&code===t.family||t.bojin==='facedown'&&code===body||(t.emma==='counter'||['counter','upper'].includes(t.lokaeoXyz))&&code===spell||t.cutiferSet&&code===wing||t.oniQuickRecipient===75367227&&code===dark&&location===T||location===E||location===D||t.myutantRecovery?.includes('facedown')&&location===B&&code===34572613||t.galaxixFieldRecovery?.includes('facedown')&&location===B&&code===body||t.setSourceSpell&&location===T&&code===t.family||t.banishedTrapFacedown&&location===B&&code===trap?P.FACEDOWN_DEFENSE:P.FACEUP_ATTACK});
    };
    for(const args of t.setup)if(!t.melvilleReceipt||args[1]!==D)place(...args);
    for(const player of t.zaokaExcavation?[1]:[0,1])for(let i=0;i<8;i++)place(t.discardReceipt||t.drawReceipt?trap:t.backwashingShared?helper:t.musicaleSearch||t.ownSearch||t.exploringBoundary?spell:dark,D,player);
@@ -3080,6 +3091,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
        assert(!p.activates.some(x=>x.code===t.family&&x.location===H),'Second Hand activation is blocked');
        assert(p.activates.some(x=>x.code===t.family&&x.location===T),'Face-up summon effect has a separate limit');
       }
+      if(t.otherBird)assert(p.activates.some(x=>x.code===journey&&Number(x.description)===t.otherBird*16),"Another shown name should remain available");
       if(t.forbidden)assert(!p.activates.some(x=>x.code===t.forbidden),'Restricted activation available');
       if(t.dragarTargetLeaves||t.dragarAttack!==undefined){
        const other=core.duelQueryLocation(duel,{flags:Q.CODE|Q.POSITION,controller:1,location:F}).filter(Boolean).find(c=>c.code===dark);
@@ -3143,6 +3155,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
      respond(R.SELECT_BATTLECMD,{action:Battle.SELECT_BATTLE,index});break;
     }
     case M.SELECT_CHAIN:{
+     if(t.declineSoprana&&!p.forced){respond(R.SELECT_CHAIN,{index:null});break;}
      if(t.preparationTargetInterrupt&&p.player===1){const i=p.selects.findIndex(c=>c.code===dark);if(i>=0){respond(R.SELECT_CHAIN,{index:i});break;}}
      if(t.preparationNegation&&p.player===1){const i=p.selects.findIndex(c=>c.code===dark);if(i>=0){respond(R.SELECT_CHAIN,{index:i});break;}}
      if((t.formationInterrupt||t.musicaleNegation)&&p.player===1){const i=p.selects.findIndex(c=>c.code===dark);if(i>=0){respond(R.SELECT_CHAIN,{index:i});break;}}
@@ -3230,6 +3243,7 @@ if(t.stainOptionalFixture&&name==='c248453205.lua')lua=lua.replace('local rg=','
      respond(R.SELECT_CHAIN,{index:index>=0?index:p.forced?0:null});break;
     }
     case M.SELECT_EFFECTYN:
+     if(t.declineSoprana){respond(R.SELECT_EFFECTYN,{yes:false});break;}
      if(t.baubaRevival&&p.code===t.family&&p.location!==B){
       respond(R.SELECT_EFFECTYN,{yes:false});
       break;
