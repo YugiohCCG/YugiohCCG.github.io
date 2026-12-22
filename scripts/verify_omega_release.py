@@ -809,6 +809,14 @@ def audit_release_manifest(audit: Audit, groups: dict[str, list[Path]]) -> None:
     except (OSError, json.JSONDecodeError) as exc:
         audit.errors.append(f"release manifest: cannot read metadata: {exc}")
         return
+    mdpro_dir = DOWNLOADS / "MDPro4"
+    mdpro_fixed = [
+        mdpro_dir / "CCG_MDPro4_Addon_Setup.exe",
+        mdpro_dir / "CCG_MDPro4.cdb",
+        mdpro_dir / "CCG_MDPro4_Scripts.zip",
+        mdpro_dir / "strings.conf",
+        mdpro_dir / "CCG_Banlist.lflist.conf",
+    ]
     expected = {
         INSTALLER_PATH,
         DB_PATH,
@@ -817,12 +825,18 @@ def audit_release_manifest(audit: Audit, groups: dict[str, list[Path]]) -> None:
         *groups["Arts"],
         *groups["Pics"],
         *groups["Holograms"],
+        *(path for path in mdpro_fixed if path.is_file()),
+        *archive_parts(mdpro_dir, "MDPro4_Pics_v"),
     }
     rows = payload.get("files", [])
     actual = {REPO_ROOT / "public" / str(row.get("path")) for row in rows}
     audit.require(actual == expected, "release manifest: artifact membership differs from release")
     for row in rows:
-        expected_url = ("https://raw.githubusercontent.com/YugiohCCG/YugiohCCG.github.io/main/public/" + quote(str(row.get("path")), safe="/")) if row.get("group") == "holograms" else None
+        raw_url = "https://raw.githubusercontent.com/YugiohCCG/YugiohCCG.github.io/main/public/" + quote(str(row.get("path")), safe="/")
+        needs_raw = row.get("group") == "holograms" or (
+            row.get("client") == "mdpro4" and row.get("group") == "pics"
+        )
+        expected_url = raw_url if needs_raw else None
         audit.require(row.get("url") == expected_url, f"release manifest: incorrect download URL for {row.get('path')}")
         path = REPO_ROOT / "public" / str(row.get("path"))
         if not path.is_file():

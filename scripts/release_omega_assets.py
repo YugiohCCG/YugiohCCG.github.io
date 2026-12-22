@@ -1,4 +1,4 @@
-"""End-to-end release pipeline for the Omega CCG add-on.
+"""End-to-end release pipeline for the Omega CCG add-on and MDPro4 expansion.
 
 Step 0 (DB sync, unless --skip-db):
   Run `sync_omega_ccg_db.py` against the appropriate CCG_v1.db. The DB target
@@ -30,10 +30,10 @@ Optional finishing steps (publish run only, never with --export-only):
 
   --recompile-installer / --iscc <path>
       Run Inno Setup's compiler (ISCC.exe) on scripts/ccg-omega-installer.iss
-      and copy the resulting EXE into public/CCG Downloads/ so the part-count
-      bumps actually take effect for end users. ISCC is located via --iscc,
-      then the INNO_SETUP_PATH / ISCC env vars, then PATH, then the standard
-      Inno Setup install dirs.
+      and scripts/ccg-mdpro4-installer.iss, then copy the resulting EXEs into
+      public/CCG Downloads/ so the part-count bumps actually take effect for
+      end users. ISCC is located via --iscc, then the INNO_SETUP_PATH / ISCC
+      env vars, then PATH, then the standard Inno Setup install dirs.
 
   --push [--commit-message "<msg>"]
       git add the Omega add-on paths (cards.json, banlist.json,
@@ -68,9 +68,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 PUBLIC_DOWNLOADS = REPO_ROOT / "public" / "CCG Downloads"
 INSTALLER_ISS = SCRIPTS_DIR / "ccg-omega-installer.iss"
+MDPRO_INSTALLER_ISS = SCRIPTS_DIR / "ccg-mdpro4-installer.iss"
 INSTALLER_BUILD_DIR = SCRIPTS_DIR / "output"  # ISCC writes here per the .iss OutputDir
 INSTALLER_BUILD_EXE = INSTALLER_BUILD_DIR / "CCG_Omega_Addon_Setup.exe"
 INSTALLER_PUBLISH_EXE = PUBLIC_DOWNLOADS / "CCG_Omega_Addon_Setup.exe"
+MDPRO_INSTALLER_BUILD_EXE = INSTALLER_BUILD_DIR / "CCG_MDPro4_Addon_Setup.exe"
+MDPRO_INSTALLER_PUBLISH_EXE = PUBLIC_DOWNLOADS / "MDPro4" / "CCG_MDPro4_Addon_Setup.exe"
 STAGING_DIR = REPO_ROOT / "tmp" / "release_staging"
 
 OMEGA_INSTALL_ROOT = Path(r"C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files")
@@ -95,6 +98,7 @@ GIT_PUBLISH_PATHS = [
     "public/assets/cards",
     "public/CCG Downloads",
     "scripts/ccg-omega-installer.iss",
+    "scripts/ccg-mdpro4-installer.iss",
 ]
 
 DEFAULT_PART_BUDGET_BYTES = 95_000_000
@@ -278,6 +282,10 @@ def run_release_audit() -> None:
             "installer payloads and folder layout",
             "verify_omega_release.py",
         ),
+        (
+            "MDPro4 database, scripts, strings, and image parts",
+            "verify_mdpro4_release.py",
+        ),
     )
     for label, script_name in audits:
         print(f"\n[verify] auditing {label}")
@@ -320,27 +328,45 @@ def find_iscc(override: Path | None) -> Path | None:
     return None
 
 
-def recompile_installer(iscc_path: Path) -> None:
-    print(f"\n[installer] running {iscc_path.name} -> {INSTALLER_ISS.name}")
+def recompile_installer(
+    iscc_path: Path,
+    iss_path: Path,
+    build_exe: Path,
+    publish_exe: Path,
+) -> None:
+    print(f"\n[installer] running {iscc_path.name} -> {iss_path.name}")
     INSTALLER_BUILD_DIR.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
-        [str(iscc_path), str(INSTALLER_ISS)],
+        [str(iscc_path), str(iss_path)],
         cwd=str(SCRIPTS_DIR),
         check=False,
     )
     if proc.returncode != 0:
-        raise SystemExit(f"ISCC failed (exit {proc.returncode})")
+        raise SystemExit(f"ISCC failed for {iss_path.name} (exit {proc.returncode})")
 
-    if not INSTALLER_BUILD_EXE.exists():
+    if not build_exe.exists():
         raise SystemExit(
-            f"ISCC reported success but {INSTALLER_BUILD_EXE} was not produced. "
-            f"Check the OutputDir / OutputBaseFilename in {INSTALLER_ISS.name}."
+            f"ISCC reported success but {build_exe} was not produced. "
+            f"Check the OutputDir / OutputBaseFilename in {iss_path.name}."
         )
 
-    INSTALLER_PUBLISH_EXE.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(INSTALLER_BUILD_EXE, INSTALLER_PUBLISH_EXE)
-    size_mb = INSTALLER_PUBLISH_EXE.stat().st_size / (1024 * 1024)
-    print(f"  copied {INSTALLER_BUILD_EXE.name} -> {INSTALLER_PUBLISH_EXE.relative_to(REPO_ROOT)}  ({size_mb:.1f} MB)")
+    publish_exe.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(build_exe, publish_exe)
+    size_mb = publish_exe.stat().st_size / (1024 * 1024)
+    print(f"  copied {build_exe.name} -> {publish_exe.relative_to(REPO_ROOT)}  ({size_mb:.1f} MB)")
+
+
+def package_mdpro4_release(args: argparse.Namespace) -> dict[str, int]:
+    from package_mdpro4_ccg import package_mdpro4
+
+    print("\n[mdpro4] packaging CCG expansion assets")
+    return package_mdpro4(
+        skip_db=args.skip_db,
+        skip_scripts=args.skip_scripts,
+        skip_images=args.skip_images,
+        overwrite=args.overwrite,
+        max_bytes=args.max_bytes,
+    )
 
 
 def git_run(args: list[str], capture: bool = False) -> subprocess.CompletedProcess:
@@ -436,7 +462,7 @@ def update_installer_constant(name: str, value: int) -> tuple[int, int] | None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="One-shot Omega image release pipeline.")
+    parser = argparse.ArgumentParser(description="One-shot Omega and MDPro4 image release pipeline.")
     parser.add_argument(
         "--overwrite",
         action="store_true",
@@ -484,8 +510,8 @@ def main() -> int:
         "--recompile-installer",
         action="store_true",
         help="After building artifacts, run Inno Setup (ISCC.exe) on "
-        "scripts/ccg-omega-installer.iss and copy the resulting EXE into "
-        "public/CCG Downloads/CCG_Omega_Addon_Setup.exe.",
+        "scripts/ccg-omega-installer.iss and scripts/ccg-mdpro4-installer.iss "
+        "and copy the resulting EXEs into public/CCG Downloads/.",
     )
     parser.add_argument(
         "--iscc",
@@ -527,6 +553,7 @@ def main() -> int:
     db_synced_to: Path | None = None
     db_zipped = False
     installer_recompiled = False
+    mdpro_summary: dict[str, int] | None = None
     cards_count: int | None = None
     try:
         cards_count = len(json.loads(CARDS_JSON_PATH.read_text(encoding="utf-8")))
@@ -620,6 +647,13 @@ def main() -> int:
     if uses_staging and not args.keep_staging and not args.export_only:
         shutil.rmtree(STAGING_DIR, ignore_errors=True)
 
+    if not failures and not args.export_only:
+        try:
+            mdpro_summary = package_mdpro4_release(args)
+        except (SystemExit, ValueError, OSError) as exc:
+            print(f"  [mdpro4] aborted: {exc}")
+            failures.append(("mdpro4", str(exc)))
+
     if args.recompile_installer and not args.export_only:
         iscc_path = find_iscc(args.iscc)
         if iscc_path is None:
@@ -631,7 +665,13 @@ def main() -> int:
             failures.append(("installer", "ISCC.exe not found"))
         else:
             try:
-                recompile_installer(iscc_path)
+                recompile_installer(iscc_path, INSTALLER_ISS, INSTALLER_BUILD_EXE, INSTALLER_PUBLISH_EXE)
+                recompile_installer(
+                    iscc_path,
+                    MDPRO_INSTALLER_ISS,
+                    MDPRO_INSTALLER_BUILD_EXE,
+                    MDPRO_INSTALLER_PUBLISH_EXE,
+                )
                 installer_recompiled = True
             except SystemExit as exc:
                 print(f"  [installer] aborted: {exc}")
@@ -677,6 +717,13 @@ def main() -> int:
         else:
             print(f"  Per-card files staged at {STAGING_DIR}.")
             print("  (Pass --use-omega-install to push them into your Omega install instead.)")
+        if mdpro_summary is not None:
+            print(
+                "  MDPro4 package: "
+                f"{mdpro_summary.get('cards', 0)} cards, "
+                f"{mdpro_summary.get('scripts', 0)} scripts, "
+                f"{mdpro_summary.get('pic_parts', 0)} pic part(s)"
+            )
         for label, message in failures:
             print(f"  [{label}] FAILED: {message}")
         return 1 if failures else 0
@@ -688,8 +735,16 @@ def main() -> int:
         print(f"  CCG_Database.zip refreshed at {REPO_DB_ZIP.relative_to(REPO_ROOT)}")
     for name, count in completed.items():
         print(f"  {name} = {count}")
+    if mdpro_summary is not None:
+        print(
+            "  MDPro4 package: "
+            f"{mdpro_summary.get('cards', 0)} cards, "
+            f"{mdpro_summary.get('scripts', 0)} scripts, "
+            f"{mdpro_summary.get('pic_parts', 0)} pic part(s)"
+        )
     if installer_recompiled:
         print(f"  installer EXE refreshed at {INSTALLER_PUBLISH_EXE.relative_to(REPO_ROOT)}")
+        print(f"  MDPro4 installer EXE refreshed at {MDPRO_INSTALLER_PUBLISH_EXE.relative_to(REPO_ROOT)}")
     if pushed:
         print("  git: committed and pushed to origin")
     elif push_attempted:
@@ -705,10 +760,10 @@ def main() -> int:
             print(f"  {name}: {old} -> {new}")
         if not installer_recompiled:
             print(
-                "\nIMPORTANT: scripts/ccg-omega-installer.iss has changed. Pass\n"
+                "\nIMPORTANT: an installer .iss file has changed. Pass\n"
                 "--recompile-installer (or run npm run release:omega:publish) so\n"
-                "public/CCG Downloads/CCG_Omega_Addon_Setup.exe picks up the new\n"
-                "part counts before you publish."
+                "the Omega and MDPro4 installer EXEs pick up the new part counts\n"
+                "before you publish."
             )
     elif not installer_recompiled:
         print("\nInstaller .iss constants already match the new part counts.")
