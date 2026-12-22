@@ -30,18 +30,42 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def artifact(path: Path, label: str, group: str) -> dict[str, object]:
+RAW_GITHUB_PREFIX = "https://raw.githubusercontent.com/YugiohCCG/YugiohCCG.github.io/main/public/"
+
+
+def github_raw_url(relative: str) -> str:
+    return RAW_GITHUB_PREFIX + quote(relative, safe="/")
+
+
+def artifact(path: Path, label: str, group: str, client: str = "omega", external: bool = False) -> dict[str, object]:
     relative = path.relative_to(PUBLIC).as_posix()
     result = {
         "label": label,
         "group": group,
+        "client": client,
         "path": relative,
         "bytes": path.stat().st_size,
         "sha256": sha256(path),
     }
-    if group == "holograms":
-        result["url"] = "https://raw.githubusercontent.com/YugiohCCG/YugiohCCG.github.io/main/public/" + quote(relative, safe="/")
+    if external or group == "holograms":
+        result["url"] = github_raw_url(relative)
     return result
+
+
+def add_archive_parts(
+    files: list[dict[str, object]],
+    directory: Path,
+    pattern: str,
+    label: str,
+    group: str,
+    client: str = "omega",
+    external: bool = False,
+) -> None:
+    canonical = re.compile(re.escape(pattern).replace(r"\*", r"\d+"))
+    parts = [path for path in directory.glob(pattern) if canonical.fullmatch(path.name)]
+    parts.sort(key=lambda path: int(re.search(r"_v(\d+)\.zip$", path.name).group(1)))
+    for index, path in enumerate(parts, start=1):
+        files.append(artifact(path, f"{label} Part {index}", group, client=client, external=external))
 
 
 def build_release_manifest() -> dict[str, object]:
@@ -57,17 +81,22 @@ def build_release_manifest() -> dict[str, object]:
         if path.is_file():
             files.append(artifact(path, label, group))
 
-    patterns = (
-        (downloads, "YGO_Omega_Images_v*.zip", "Card Arts", "arts"),
-        (downloads / "YGO_Omega_Images", "YGO_Omega_Pics_v*.zip", "Full Card Images", "pics"),
-        (downloads / "YGO_Omega_Images", "YGO_Omega_Holograms_v*.zip", "Holograms", "holograms"),
+    add_archive_parts(files, downloads, "YGO_Omega_Images_v*.zip", "Card Arts", "arts")
+    add_archive_parts(files, downloads / "YGO_Omega_Images", "YGO_Omega_Pics_v*.zip", "Full Card Images", "pics")
+    add_archive_parts(files, downloads / "YGO_Omega_Images", "YGO_Omega_Holograms_v*.zip", "Holograms", "holograms")
+
+    mdpro = downloads / "MDPro4"
+    mdpro_fixed = (
+        (mdpro / "CCG_MDPro4_Addon_Setup.exe", "One-click Installer", "installer"),
+        (mdpro / "CCG_MDPro4.cdb", "Card Database", "database"),
+        (mdpro / "CCG_MDPro4_Scripts.zip", "Card Scripts", "scripts"),
+        (mdpro / "strings.conf", "Archetype Strings", "strings"),
+        (mdpro / "CCG_Banlist.lflist.conf", "CCG Banlist", "banlist"),
     )
-    for directory, pattern, label, group in patterns:
-        canonical = re.compile(re.escape(pattern).replace(r"\*", r"\d+"))
-        parts = [path for path in directory.glob(pattern) if canonical.fullmatch(path.name)]
-        parts.sort(key=lambda path: int(re.search(r"_v(\d+)\.zip$", path.name).group(1)))
-        for index, path in enumerate(parts, start=1):
-            files.append(artifact(path, f"{label} Part {index}", group))
+    for path, label, group in mdpro_fixed:
+        if path.is_file():
+            files.append(artifact(path, label, group, client="mdpro4"))
+    add_archive_parts(files, mdpro, "MDPro4_Pics_v*.zip", "Full Card Images", "pics", client="mdpro4", external=True)
 
     cards = json.loads(CARDS_PATH.read_text(encoding="utf-8"))
     latest_mtime = max((PUBLIC / str(item["path"])).stat().st_mtime for item in files)

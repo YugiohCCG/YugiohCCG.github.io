@@ -11,7 +11,9 @@ def prepare_pages_payload(dist: Path, manifest: dict) -> tuple[int,int]:
     published={row['path'] for row in manifest['files']}
     external={row['path'] for row in manifest['files'] if row.get('url')}
     removed=0
-    for path in (dist/'CCG Downloads').rglob('YGO_Omega_*.zip'):
+    archives=list((dist/'CCG Downloads').rglob('YGO_Omega_*.zip'))
+    archives.extend((dist/'CCG Downloads'/'MDPro4').glob('MDPro4_Pics_v*.zip'))
+    for path in archives:
         relative=path.relative_to(dist).as_posix()
         if relative in external or relative not in published:
             if not path.resolve().is_relative_to(dist):
