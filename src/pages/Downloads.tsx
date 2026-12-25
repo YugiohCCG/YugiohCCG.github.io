@@ -54,7 +54,7 @@ const CLIENTS: Record<ReleaseClient, {
     blurb: "Install every card, script, image, archetype string, and format rule needed to play in MDPro4.",
     installerTitle: "MDPro4 Installer",
     installerCaption: "MDPRO4 / INSTALL",
-    installerCopy: "Install or update the CCG expansion.",
+    installerCopy: "Close MDPro4, then select the folder containing MDPro4.exe. The offline setup includes the database, Lua scripts, card strings, banlist, and artwork. It leaves your deck lists alone.",
     groups: ["database", "scripts", "strings", "banlist", "pics"],
     stepsTitle: "Install in five steps",
     stepsCopy: "Extract every numbered archive part, then place each component in the MDPro4 Expansions folder.",
@@ -196,7 +196,12 @@ export default function Downloads() {
       {installer && <div className="downloads-installer">
         <div className="downloads-installer-mark"><Icon name="window" /></div>
         <div className="downloads-installer-copy"><PrintTitle as="h2" caption={view.installerCaption}>{view.installerTitle}</PrintTitle><p>{view.installerCopy}</p><div className="downloads-requirements"><span><Icon name="check" /> Windows</span><span><Icon name="check" /> {formatBytes(installer.bytes)}</span><span><Icon name="check" /> Safe update</span></div></div>
-        <div className="downloads-installer-actions"><DownloadButton file={installer} prominent /><Link to="/releases">See release notes <Icon name="arrow" /></Link></div>
+        <div className="downloads-installer-actions">
+          {client === "mdpro4" && installer.url ? (
+            <div><a className="download-action is-hero" href={installer.url}><Icon name="download" /> Download for Windows</a></div>
+          ) : <DownloadButton file={installer} prominent />}
+          {client === "mdpro4" ? <CopyButton value={installer.sha256} label="Copy SHA-256" /> : <Link to="/releases">See release notes <Icon name="arrow" /></Link>}
+        </div>
       </div>}
       {!installer && client === "mdpro4" && !loading && <div className="downloads-notice" role="status">The MDPro4 installer EXE is produced when the release is compiled with Inno Setup. Manual files remain available below.</div>}
       {manifest && <div className="downloads-stats"><div><strong>{manifest.card_count}</strong><span>Playable cards</span></div><div><strong>{manifest.monster_count}</strong><span>Monsters</span></div><div><strong>{manualFiles.length}</strong><span>Verified files</span></div><div><strong>SHA-256</strong><span>Checksums included</span></div></div>}

@@ -31,6 +31,15 @@ def sha256(path: Path) -> str:
 
 
 RAW_GITHUB_PREFIX = "https://raw.githubusercontent.com/YugiohCCG/YugiohCCG.github.io/main/public/"
+MDPRO4_INSTALLER = {
+    "label": "MDPro4 Windows installer",
+    "group": "installer",
+    "client": "mdpro4",
+    "path": "CCG Downloads/MDPro4/CCG_MDPro4_Addon_Setup.exe",
+    "bytes": 266496247,
+    "sha256": "18178a476586530a231c727fe05691a9fff9a72a0ccdc23748cab9114108a3a7",
+    "url": "https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/mdpro4-addon-1.0.0/CCG_MDPro4_Addon_Setup.exe",
+}
 
 
 def github_raw_url(relative: str) -> str:
@@ -87,7 +96,6 @@ def build_release_manifest() -> dict[str, object]:
 
     mdpro = downloads / "MDPro4"
     mdpro_fixed = (
-        (mdpro / "CCG_MDPro4_Addon_Setup.exe", "One-click Installer", "installer"),
         (mdpro / "CCG_MDPro4.cdb", "Card Database", "database"),
         (mdpro / "CCG_MDPro4_Scripts.zip", "Card Scripts", "scripts"),
         (mdpro / "strings.conf", "Archetype Strings", "strings"),
@@ -100,6 +108,7 @@ def build_release_manifest() -> dict[str, object]:
 
     cards = json.loads(CARDS_PATH.read_text(encoding="utf-8"))
     latest_mtime = max((PUBLIC / str(item["path"])).stat().st_mtime for item in files)
+    files.append(MDPRO4_INSTALLER.copy())
     released = datetime.fromtimestamp(latest_mtime, timezone.utc)
     return {
         "schema_version": 1,
