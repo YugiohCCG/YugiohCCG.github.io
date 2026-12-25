@@ -9,9 +9,9 @@ import { cardMemberships, standaloneLabels } from "../utils/memberships";
 // Out-of-scope attributes that should be hidden temporarily
 const OUT_OF_SCOPE = new Set(["ELECTRIC", "METAL", "NATURE"]);
 
-function isVisible(c: Card): boolean {
+function isVisible(c: Card, includeHidden = false): boolean {
   // Respect explicit hidden flag if present
-  if (c.hidden === true) return false;
+  if (c.hidden === true && !includeHidden) return false;
 
   // Monster-only attribute check
   const isMonster = String(c.category || "").trim().toLowerCase() === "monster";
@@ -30,6 +30,7 @@ export type UseCardsOptions = {
   includeCustom?: boolean;
   includeTest?: boolean;
   ignoreTextQuery?: boolean;
+  includeHidden?: boolean;
 };
 
 export type Indexes = {
@@ -166,12 +167,14 @@ export default function useCards(
     []
   );
 
+  const includeHidden = opts.includeHidden === true;
+
   // FILTERED results to display
   const cards: Card[] = useMemo(() => {
     if (!sourceCards?.length) return [];
     const matchQuery = opts.ignoreTextQuery ? { ...query, q: undefined } : query;
-    return sourceCards.filter((c) => isVisible(c) && cardMatches(c, matchQuery));
-  }, [sourceCards, query, opts.ignoreTextQuery]);
+    return sourceCards.filter((c) => isVisible(c, includeHidden) && cardMatches(c, matchQuery));
+  }, [sourceCards, query, opts.ignoreTextQuery, includeHidden]);
 
   // INDEXES from the UNFILTERED source (so UI options never disappear)
   const indexes: Indexes = useMemo(() => {
@@ -182,7 +185,7 @@ export default function useCards(
 
     const archetypes = Array.from(
       new Set(
-        sourceCards.filter(isVisible).flatMap((c: any) => [
+        sourceCards.filter((card) => isVisible(card, includeHidden)).flatMap((c: any) => [
           ...cardMemberships(c),
           c?.archetype,
           ...(Array.isArray(c?.archetypes) ? c.archetypes : []),
@@ -204,7 +207,7 @@ export default function useCards(
     ).sort((a, b) => a.localeCompare(b));
 
     return { setsByCode, setsList: sets, archetypes, monsterTypes };
-  }, [sets, sourceCards]);
+  }, [sets, sourceCards, includeHidden]);
 
   return { cards, sets, indexes, query, loading: loadingOptional, error: loadError };
 }

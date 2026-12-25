@@ -18,6 +18,7 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
   { to: "/downloads", label: "Downloads" },
   { to: "/draft", label: "Draft" },
   { href: "https://review-system-production.up.railway.app/", label: "Interspace" },
+  { href: "https://discord.gg/nvxyW4qFYE", label: "Discord" },
 ];
 
 type ThemeMode = "day" | "night";

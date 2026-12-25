@@ -1,0 +1,13 @@
+{
+  "scope": "Local reference C++ snapshot corroborates the public OCGCore fixture traces. Exact source revision of the bundled Omega engine is unverified.",
+  "snapshot": "tmp\\camella-operations.cpp",
+  "sha256": "319d3bd3d6ed74d0ae986fdfccdb7b2e347b46cbcca39318df04bb35a786b8ea",
+  "call_sites": {
+    "normal_summon": 2188,
+    "monster_set": 2733,
+    "special_summon": 3117,
+    "placement_eligibility_normalization": 4938,
+    "zone_effect_normalization": 5106
+  },
+  "finding": "The entry calls pass distinct reasons but the common placement code normalizes Summon, Special Summon and Set to TOFIELD for both eligibility and MUST_USE_MZONE callbacks. Candidate split relative masks repair both mirrored summon paths but also exclude Set. Do not install candidate. No public Lua summon-only zone discriminator was demonstrated."
+}

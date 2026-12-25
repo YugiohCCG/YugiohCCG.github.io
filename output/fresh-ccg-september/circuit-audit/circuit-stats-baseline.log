@@ -1,0 +1,34 @@
+(node:60660) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL Circuit ATK loss persists past End Phase: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    [
+-     900,
+      1000,
++     1000
+    ],
+    [
+-     900,
+      1000,
++     1000
+    ]
+  ]
+
+FAIL Circuit DEF loss persists past End Phase: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    [
+      1000,
++     1000
+-     900
+    ],
+    [
+      1000,
++     1000
+-     900
+    ]
+  ]
+

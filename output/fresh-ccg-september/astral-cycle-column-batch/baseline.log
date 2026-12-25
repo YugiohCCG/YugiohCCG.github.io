@@ -1,0 +1,32 @@
+(node:3188) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL player 0 normal Normal Monster: Column legality depends on the summoned monster type and action
+
+false !== true
+
+PASS player 0 normal Effect Monster
+FAIL player 0 special Normal Monster: [{"type":2,"message":"stack traceback:\n\t[string \"c900009633.lua\"]:11: in function <[string \"c900009633.lua\"]:11>"},{"type":0,"message":"[string \"c900009633.lua\"]:11: assertion failed!"}]
+FAIL player 0 special Effect Monster: Column legality depends on the summoned monster type and action
+
+true !== false
+
+FAIL player 0 set Normal Monster: Column legality depends on the summoned monster type and action
+
+false !== true
+
+FAIL player 0 set Effect Monster: Column legality depends on the summoned monster type and action
+
+false !== true
+
+PASS player 1 normal Normal Monster
+FAIL player 1 normal Effect Monster: Column legality depends on the summoned monster type and action
+
+true !== false
+
+PASS player 1 special Normal Monster
+FAIL player 1 special Effect Monster: Column legality depends on the summoned monster type and action
+
+true !== false
+
+PASS player 1 set Normal Monster
+PASS player 1 set Effect Monster

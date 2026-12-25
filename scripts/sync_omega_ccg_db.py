@@ -182,6 +182,14 @@ OFFICIAL_SHARED_SET_CODES = {
 }
 
 OMEGA_SET_CODES = {
+    "hadalpod": 0x34FE,
+    "drytron": 0x154,
+    "azamina": 0x1BC,
+    "sinfulspoils": 0x19E,
+    "magic": 0x34FD,
+    "axolittle": 0x34FC,
+    "ancientgear": 0x7,
+    "amazement": 0x15B,
     **OFFICIAL_SHARED_SET_CODES,
     "rroot": 0xA110,
     "underroot": 0xA111,
@@ -271,6 +279,10 @@ NAME_BASED_ARCHETYPE_PATTERNS = (
 # "Chapter II Verse IV" is explicitly included by the Ataxia support card,
 # while retaining "The Hallowed Scripts" as its primary series.
 ADDITIONAL_CARD_SET_CODES = {
+    259132086: (444,),
+    259678240: (414, 444),
+    259627399: (414, 444),
+    259950225: (414, 444),
     **{code: (0xA123,) for code in range(239935093, 239935103)},
     284636661: (0x0F3C,),  # Aquamarine Seagrass Zostera
     284636662: (0x0F3C,),  # Aquamarine Coral Krait
@@ -430,6 +442,49 @@ EXTRA_TOKEN_CARDS = [
 ]
 
 CARD_STRING_OVERRIDES = {
+    "hadalpodallure": ["Activate Hadalpod Allure", "Send a Hadalpod monster to activate this turn", "Shuffle two banished traps and take control of a monster", "Banish Allure and send a Hadalpod card to Set a Trap"],
+    "hadalpodambience": ["Activate Hadalpod Ambience", "Send a Hadalpod monster to activate this turn", "Add a Hadalpod monster from the Deck", "Banish Ambience and send a Hadalpod card to send two opposing monsters"],
+    "hadalpodbaby": ["Send a face-up Continuous Trap to Special Summon Baby", "Add a Hadalpod card from the Deck", "Return Baby to your hand"],
+    "hadalpodbioluminescent": ["Send a Trap to Special Summon Bioluminescent", "Send another Hadalpod monster from the Deck and draw one", "Shuffle Bioluminescent into the Deck and draw one"],
+    "hadalpodchallenge": ["Activate Hadalpod Challenge", "Send a Hadalpod monster to activate this turn", "Send a Hadalpod card and recover a Hadalpod card", "Banish Challenge and send a Hadalpod card to banish an opposing card"],
+    "hadalpodconstrictor": ["Send a Trap to Special Summon Constrictor", "Set a Hadalpod Continuous Trap", "Shuffle Constrictor into the Deck and draw one"],
+    "hadalpodlurker": ["Send a Trap to Special Summon Lurker", "Banish a Hadalpod card and Set a Spell or Trap", "Shuffle Lurker into the Deck and draw one"],
+    "hadalpodshell": ["Send a Trap to Special Summon Shell", "Send a Hadalpod Trap from the Deck to the GY", "Shuffle Shell into the Deck and draw one"],
+    "hadalpodtrench": ["Activate Hadalpod Trench", "Set a Hadalpod Continuous Trap?", "Shuffle one card from each GY into the Deck"],
+    "drytronabell": ["Shuffle Drytron monsters into the Deck to Ritual Summon a Drytron monster"],
+    "drytronepsilontyl": ["Tribute a Drytron or Ritual monster to Special Summon Epsilon Tyl", "Add a Drytron Spell or Trap from the Deck?"],
+    "drytronshootingstar": ["Target a monster and send a Drytron to boost its ATK", "Banish this card to Set a Drytron Trap from the Deck"],
+    "azaminaforest": ["Set 2 Sinful Spoils Spells or Traps?", "Cannot activate or send to the GY to activate a card or effect", "Banish a White Forest card, then add an Azamina Spell or Trap"],
+    "azaminaigniskenai": ["Set an Azamina or Sinful Spoils card from your GY", "Send a Spell or Trap to the GY", "Special Summon the sent monster?", "Place Igni Skenai as a Continuous Spell"],
+    "azaminaqueenofthesinfulspoils": ["Discard a Sinful Spoils card and Special Summon Queen", "Place a monster as a Sinful Spoils Continuous Spell", "Add an Azamina Spell from your Deck or GY"],
+    "incompletesinfulspoilsezli": ["Send an Azamina card and apply its origin effect", "Set differently named Azamina Spells or Traps", "Set another Azamina Spell or Trap?", "This card can be activated this turn"],
+    "onemagician": ["Send a monster you control to the GY to Special Summon One \u2605 Magician", "Return One \u2605 Magician and draw an extra card for your next normal draw, then bottom one"],
+    "twomagician": ["Return Two \u2605 Magician to the Extra Deck and apply one effect", "Draw an extra card for your next normal draw, then bottom one card", "Change all opposing monsters to Defense Position"],
+    "threemagician": ["Return Three \u2605 Magician to the Extra Deck and apply one effect", "Draw an extra card for your next normal draw", "Change all opposing monsters to Defense Position", "Conduct up to two Normal Summons or Sets during your next turn"],
+    "allmagician": ["Return All \u2605 Magician to the Extra Deck and apply two effects in sequence", "Skip drawing two cards and bottoming one", "Skip turning opposing monsters face-down", "Skip the next Standby Phase Special Summon", "Special Summon one monster from your hand?"],
+    "infinitemagic": ["Activate Infinite \u2605 Magic", "Draw one card, then put one hand card on the bottom of the Deck?", "Special Summon a lower-Level or lower-Link Rating \u2605 Magic monster, then Set this card"],
+    "astralgazer": ["Add or Set a Spell or Trap that lists \u2605 Magic", "Set the selected card?", "Special Summon Astral \u2605 Gazer from the GY"],
+    "anaxolittleadventure": ["Show Axolittle Spells and negate an opposing card", "Reveal 1 Axolittle Spell in your hand", "Show 3 differently named Axolittle Spells", "Return Adventure from your GY to your hand", "Return a Set card or an Axolittle card?"],
+    "anaxolittlebowl": ["Summon The Axolittle, then Set an Axolittle Spell", "Banish Bowl and return a Spell or Trap", "This Spell cannot be activated this turn"],
+    "anaxolittlepainting": ["Return a controlled Axolittle or Set card", "Reveal 2 Axolittle cards and take control?", "Reveal an Axolittle card and Set Painting"],
+    "anaxolittlepond": ["Return a card you control", "Reveal an Axolittle Spell and gain 1000 LP?", "Return or shuffle cards Set by an effect"],
+    "anaxolittlerest": ["Activate An Axolittle Rest", "Reveal a card in your hand?", "Send an Axolittle card to the GY, then draw", "Set an Axolittle Spell and Set Rest again", "Rest cannot be activated this turn"],
+    "anaxolittlescoop": ["Banish a monster", "Give an Axolittle monster the original ATK?", "Banish Scoop and Set an Axolittle Spell"],
+    "anaxolittletown": ["Add The Axolittle or an eligible Axolittle Spell", "Negate an opposing monster until the end of this turn"],
+    "theaxolittle": ["Reveal The Axolittle, Set a Spell, then Special Summon", "Return a Spell or Trap to the hand", "Banish a Spell from your GY and recover The Axolittle"],
+    "ancientgearassault": ["Destroy opposing Spells and Traps", "Destroy all opposing Spells and Traps instead?", "Banish Assault and recover an Ancient Gear Spell or Trap"],
+    "amazementamazinginvitation": [
+        "Add 1 Arlekino monster from your Deck or GY to your hand",
+        "Reveal another Trap to activate Amazement Amazing Invitation",
+        "Banish this card from your GY and Set your Attraction Traps",
+        "Equip an Attraction Trap from your hand or GY to a face-up monster?",
+    ],
+    "amazementanimatorstella": [
+        "Reveal this card in your hand and apply its effect for this turn",
+        "Set your equipped Attraction Trap",
+        "The Trap Set by Stella can be activated this turn",
+        "Set a differently named Attraction Trap from your Deck or GY?",
+    ],
     "floowandereezeandthehotwinds": ["Choose an effect", "Banish a hand card; return this card", "Place a Field or Continuous Spell", "Banish both monsters", "Apply both effects"],
     "floowandereezeandthemagnificentsky": ["Banish materials to Tribute Summon", "Change a Defense Position monster to Attack Position"],
     "floowandereezeandthemythicjourney": ["Banish this card instead of destroying a card"],

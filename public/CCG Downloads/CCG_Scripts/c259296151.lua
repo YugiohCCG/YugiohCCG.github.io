@@ -26,7 +26,7 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
   xc:RemoveOverlayCard(tp,take,take,REASON_COST); left=left-take
  end
 end
-function s.tg(e,tp,eg,ep,ev,re,r,rp,chk) local n=e:GetLabel() if chk==0 then return Duel.GetMatchingGroupCount(s.df,tp,0,LOCATION_MZONE,nil)>=n end Duel.SetOperationInfo(0,CATEGORY_DESTROY,nil,n,1-tp,LOCATION_MZONE) end
+function s.tg(e,tp,eg,ep,ev,re,r,rp,chk) local n=e:GetLabel() if chk==0 then return true end Duel.SetOperationInfo(0,CATEGORY_DESTROY,nil,n,1-tp,LOCATION_MZONE) end
 function s.one(c) return c:IsFaceup() and c:IsType(TYPE_XYZ) and c:GetOverlayCount()==1 end
 function s.gyf(c) return c:IsAbleToDeck() end
 function s.op(e,tp)

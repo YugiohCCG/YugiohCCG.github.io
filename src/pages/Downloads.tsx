@@ -154,7 +154,7 @@ function ArtifactRow({ file }: { file: ReleaseArtifact }) {
 }
 
 export default function Downloads() {
-  usePageMeta("Downloads", "Download the verified Yu-Gi-Oh! CCG package for YGO Omega or MDPro4.");
+  usePageMeta();
   const [saved, setSaved] = useState(false);
   const [client, setClient] = useState<ReleaseClient>("omega");
   const { data: manifest, loading, error } = useRemoteJson<ReleaseManifest>("data/release-manifest.json");

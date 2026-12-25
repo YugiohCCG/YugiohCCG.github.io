@@ -1,0 +1,62 @@
+{
+  "scope": "OCGCore tests, not live Omega verification or full-card certification",
+  "library_scripts": 704,
+  "token_creator_scripts": 19,
+  "confirmed_repaired": [
+    222257685,
+    223512283,
+    224751741,
+    238064522
+  ],
+  "stock_comparable": "tmp/omega_scripts/c86871614.lua: Cloning applies copied Token properties before summon with RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD",
+  "database": "No production database change. Alias-row experiment superseded by stock reset pattern. Generator restored byte-for-byte to backup.",
+  "full_regression": {
+    "pass": 1314,
+    "fail": 0
+  },
+  "command": "$env:CCG_OMEGA_SCRIPTS='C:/Program Files (x86)/YGO Omega/YGO Omega_Data/Files/Scripts'; $env:CCG_INSTALLED_CARD_DB='C:/Program Files (x86)/YGO Omega/YGO Omega_Data/Files/Databases/CCG_v1.db'; node scripts/fresh_new_floo_fiendsmith_effects.cjs --sort-transport --chaininfo-compat --negation-window --installed-window --evander-receipt --target-compat",
+  "compatibility": {
+    "Guidance_Windborne": "Corrected card transport; native production scripts. Neutral restriction and identity probes. No copied-property Lua adapter.",
+    "Fall": "Corrected transport; empty mandatory-material and neutral Fusion attribute adapters; retained Link test also public-core Link compatibility.",
+    "Dysmandr": "Corrected transport; native End Phase trigger after actual neutral effect destruction.",
+    "Restoration": "Corrected transport; neutral Azrynior condition carrier; missing Effect.IsCostChecked adapter returns false. Not native Omega cost-state evidence."
+  },
+  "restoration_match_cases": [
+    "race",
+    "attribute",
+    "level",
+    "attack",
+    "defense",
+    "none"
+  ],
+  "remaining": "Restoration remaining exact Omega cost-state semantics/live runtime and broader edge coverage remain explicit; next To Proto card is Chapter II Verse IV (241957394). Astral Cycle column Set/mirrored issue remains unresolved.",
+  "restoration_focused_passes": 24,
+  "restoration_logs": [
+    "stock-candidate-restoration.log",
+    "restoration-match-race.log",
+    "restoration-match-attribute.log",
+    "restoration-match-level.log",
+    "restoration-match-attack.log",
+    "restoration-match-defense.log",
+    "restoration-match-none.log",
+    "restoration-edge-no-support.log",
+    "restoration-edge-no-token.log",
+    "restoration-edge-own-effect.log",
+    "restoration-edge-not-destroyed.log",
+    "restoration-shared-limit.log",
+    "restoration-interrupt-target.log",
+    "restoration-interrupt-handler.log",
+    "restoration-interrupt-support.log",
+    "restoration-interrupt-matchremove.log",
+    "restoration-full-field-single.log",
+    "restoration-full-field-group.log",
+    "restoration-cost-space-group.log",
+    "restoration-battle-only.log",
+    "restoration-battle-match.log",
+    "restoration-expired.log",
+    "restoration-one-at-time-single.log",
+    "restoration-one-at-time-group.log"
+  ],
+  "restoration_negative_control": "Per-copy cap produces two activations instead of one and fails the shared-limit assertion as expected.",
+  "focused_passes_including_reused_parity_validated_candidates": 44
+}

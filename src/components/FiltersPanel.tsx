@@ -186,7 +186,7 @@ const putListNum = (p: URLSearchParams, k: string, vals: number[]) => {
 };
 
 export default function FiltersPanel({ inDialog = false, onApply }: { inDialog?: boolean; onApply?: () => void } = {}) {
-  const { indexes } = useCards({ includeTCG: false, includeCustom: true, includeTest: false });
+  const { indexes } = useCards({ includeTCG: false, includeCustom: true, includeTest: false, includeHidden: true });
   const [params, setParams] = useSearchParams();
 
   const [collapsed, setCollapsed] = useState(params.get("filters") !== "1");

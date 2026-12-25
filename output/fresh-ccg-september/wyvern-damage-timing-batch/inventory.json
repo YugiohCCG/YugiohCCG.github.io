@@ -1,0 +1,41 @@
+{
+  "files_scanned": 704,
+  "candidates": [
+    {
+      "script": "c224274662.lua",
+      "name": "Armored Nova Mecha-Scaled Xyrion",
+      "printed": "2+ Level 9 Monsters\nYou can also Xyz Summon this card by using 1 Rank 8 Dragon Xyz Monster you control as material. (Transfer its materials to this card.) You cannot Special Summon monsters the turn this card is Xyz Summoned, except LIGHT or DARK Dragon Monsters. Once per turn, when a card or effect is activated (Quick Effect): You can detach 1 material from this card; negate the activation. During the End Phase, if this Xyz Summoned card has no materials: You can destroy it, and if you do, Special Summon 1 Rank 8 Dragon Xyz Monster from your GY, but negate its effects, also its ATK/DEF become 0. You can only use each effect of \"Armored Nova Mecha-Scaled Xyrion\" once per turn.",
+      "damage_cal_lines": [
+        "e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)"
+      ],
+      "review": "Exclude. Flagged effect negates activation, while stat changes belong to a separate End Phase effect."
+    },
+    {
+      "script": "c259086544.lua",
+      "name": "Qerets, the Scarstech Mother Ship",
+      "printed": "3+ DARK monsters This card cannot be targeted for attacks, but does not prevent your opponent from attacking you directly. \"Scarstech\" monsters you control gain 300 ATK when a card or effect resolves. When your opponent activates a card or effect that targets a Galaxy monster(s) you control (Quick Effect): You can make this card lose exactly 3000 ATK, then negate that activation. You can only control 1 \"Qerets, the Scarstech Mother Ship\".",
+      "damage_cal_lines": [
+        "e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)"
+      ],
+      "review": "Exclude from standalone stat change. Flagged effect negates activation after ATK loss."
+    },
+    {
+      "script": "c259531370.lua",
+      "name": "Scarstech Wyvern",
+      "printed": "When a card or effect is activated as Chain Link 2 or higher (Quick Effect): You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can send 1 \"Scarstech\" monster from your Deck to the GY. When a card or effect is activated as Chain Link 2 or higher (Quick Effect): You can make all \"Scarstech\" monster you currently control gain 100 ATK DEF times the Chain Link number of this effect. You can only use each effect of \"Scarstech Wyvern\" once per turn.",
+      "damage_cal_lines": [
+        "e4:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)"
+      ],
+      "review": "Only plain ATK/DEF modifier with Damage Calculation flag in this scan. No explicit during-Damage-Calculation timing in print. Reproduce with actual Damage Step chains."
+    }
+  ],
+  "official_timing": [
+    "https://www.yugioh-card.com/eu/play/damage-step-rules/",
+    "https://www.yugioh-card.com/japan/howto/masterrule3/"
+  ],
+  "stock_comparables": [
+    "tmp/omega_scripts/c25789292.lua",
+    "tmp/omega_scripts/c37742478.lua"
+  ],
+  "assessment": "Under general timing a direct stat modifier can act up to before Damage Calculation. Wyvern flag suggests broader availability. Tests must distinguish ordinary pre-calculation and during-calculation CL2 response windows. No production change."
+}

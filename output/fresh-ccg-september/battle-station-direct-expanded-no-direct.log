@@ -1,0 +1,21 @@
+(node:30036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS {}
+FAIL {"enemy":true} Direct attack permission only applies to the Station controller
+
+false !== true
+
+PASS {"inactive":true}
+FAIL {"enemy":true,"innate":true} Direct attack permission only applies to the Station controller
+
+false !== true
+
+PASS {"enemy":true,"inactive":true,"innate":true,"opposingStation":true}
+FAIL {"both":true,"innate":true} Direct attack permission only applies to the Station controller
+
+false !== true
+
+FAIL {"both":true,"innate":true,"opponentTurn":true} Direct attack permission only applies to the Station controller
+
+false !== true
+

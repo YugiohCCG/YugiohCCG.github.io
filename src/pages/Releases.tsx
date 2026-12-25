@@ -16,7 +16,7 @@ const RELEASE_TONES_BY_CODE: Record<string, string> = {
 };
 
 export default function Releases() {
-  usePageMeta("Set Releases", "Browse Yu-Gi-Oh! CCG set releases and release dates.");
+  usePageMeta();
   return (
     <div className="space-y-5">
       <section className="card anim-rise">

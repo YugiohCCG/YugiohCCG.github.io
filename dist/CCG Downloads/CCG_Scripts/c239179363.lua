@@ -90,7 +90,9 @@ function s.atktg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.atkop(e,tp)
 	local g=Duel.GetMatchingGroup(function(c) return c:IsFaceup() and c:IsSetCard(SET_SCARSTECH) end,tp,LOCATION_MZONE,0,nil)
+	local previousAttack={}
 	for tc in aux.Next(g) do
+		previousAttack[tc]=tc:GetAttack()
 		local e1=Effect.CreateEffect(e:GetHandler())
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
@@ -98,7 +100,14 @@ function s.atkop(e,tp)
 		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 		tc:RegisterEffect(e1)
 	end
-	if e:GetLabel()>=5 and Duel.IsExistingMatchingCard(Card.IsDestructable,tp,0,LOCATION_ONFIELD,1,nil)
+	local gained=false
+	for tc in aux.Next(g) do
+		if tc:GetAttack()>previousAttack[tc] then
+			gained=true
+			break
+		end
+	end
+	if gained and e:GetLabel()>=5 and Duel.IsExistingMatchingCard(Card.IsDestructable,tp,0,LOCATION_ONFIELD,1,nil)
 		and Duel.SelectYesNo(tp,aux.Stringid(STRING_ID,2)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
 		local tc=Duel.SelectMatchingCard(tp,Card.IsDestructable,tp,0,LOCATION_ONFIELD,1,1,nil):GetFirst()

@@ -29,8 +29,8 @@ function s.initial_effect(c)
 end
 function s.darkfilter(c) return not c:IsAttribute(ATTRIBUTE_DARK) end
 function s.scarfilter(c) return c:IsFaceup() and c:IsSetCard(SET_SCARSTECH) end
-function s.spcon(e,tp,eg,ep,ev)
-	return ev>=3 and not Duel.IsExistingMatchingCard(s.darkfilter,tp,LOCATION_MZONE,0,1,nil)
+function s.spcon(e,tp,eg,ep,ev,re)
+	return ev>=3 and re:IsHasType(EFFECT_TYPE_ACTIVATE) and not Duel.IsExistingMatchingCard(s.darkfilter,tp,LOCATION_MZONE,0,1,nil)
 		and Duel.IsExistingMatchingCard(s.scarfilter,tp,LOCATION_MZONE,0,1,nil)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)

@@ -1,0 +1,437 @@
+{
+  "scope": "Ektelestis search8, battle8, sharedcount4 and native tribute8 and summon restriction4 and proper revival2 and tribute/search integration4 and destination restrictions6 and actual/proper support8 cases with exact mutations. Battle also passes raw Omega constants. Tribute uses real supporting metadata with neutral initial effects; zero-Level Token fixture is clamped to Level1. Proper native tribute then GY revival passes. Tribute/search integration passes; native Omega open",
+  "script_sha256": "6f6712f5483c0ee608dc31f0f7af7cb54d5177836eccac2efe21ed32cef73e8a",
+  "candidate_database_sha256": "79ce1e6a07f28d665940c58208c46bb96c0ea0ef68db896acc015d0cda590939",
+  "runs": [
+    {
+      "harness": "search",
+      "harness_sha256": "9ab1a1e62b1606df059216e7d698cad9fbfb40d94d522aadac80fab90a9b3721",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "0e8fae5df3b256947b33292913218e43c77fd988cca63b5d2d5be892ebb71deb"
+    },
+    {
+      "harness": "search",
+      "harness_sha256": "9ab1a1e62b1606df059216e7d698cad9fbfb40d94d522aadac80fab90a9b3721",
+      "control": "any-set",
+      "status": 1,
+      "expected_failures": [
+        {
+          "wrongSet": true
+        },
+        {
+          "monster": true
+        },
+        {
+          "absent": true
+        }
+      ],
+      "artifact_sha256": "e1c8ac1f1429d6537f0f20991ba8cb01b84f103fab4497dfd8423a6a59ba4a65"
+    },
+    {
+      "harness": "search",
+      "harness_sha256": "9ab1a1e62b1606df059216e7d698cad9fbfb40d94d522aadac80fab90a9b3721",
+      "control": "any-type",
+      "status": 1,
+      "expected_failures": [
+        {
+          "monster": true
+        }
+      ],
+      "artifact_sha256": "f1889eb1ecc57eb351a083001e3892dd8d24a5b076822d2356eb61eb901bf714"
+    },
+    {
+      "harness": "search",
+      "harness_sha256": "9ab1a1e62b1606df059216e7d698cad9fbfb40d94d522aadac80fab90a9b3721",
+      "control": "no-search",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "trap": true
+        },
+        {
+          "send": true
+        },
+        {
+          "send": true,
+          "trap": true
+        }
+      ],
+      "artifact_sha256": "63faaae70651c96a598097b50e9574551cd682892586a3e41e2d6c92c2c2ca2f"
+    },
+    {
+      "harness": "search",
+      "harness_sha256": "9ab1a1e62b1606df059216e7d698cad9fbfb40d94d522aadac80fab90a9b3721",
+      "control": "any-origin",
+      "status": 1,
+      "expected_failures": [
+        {
+          "sourceGrave": true
+        }
+      ],
+      "artifact_sha256": "41069e5fa5b3c28f1255ed50c0ac0daeb0c872734980bace980aa7a2b5e60d80"
+    },
+    {
+      "harness": "battle",
+      "harness_sha256": "b7c5069ca5aa9a2918cfb2165a9b160daaf8c09e9f4f78cbe9d8c6ffae5830ab",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "0aeccff51f2f1398d9b2dd3f4493ede5c24618a3ded1f0fdfd13dfc809430cce"
+    },
+    {
+      "harness": "battle",
+      "harness_sha256": "b7c5069ca5aa9a2918cfb2165a9b160daaf8c09e9f4f78cbe9d8c6ffae5830ab",
+      "control": "raw-omega",
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "0aeccff51f2f1398d9b2dd3f4493ede5c24618a3ded1f0fdfd13dfc809430cce"
+    },
+    {
+      "harness": "battle",
+      "harness_sha256": "b7c5069ca5aa9a2918cfb2165a9b160daaf8c09e9f4f78cbe9d8c6ffae5830ab",
+      "control": "no-half",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "ownAttack": true
+        },
+        {
+          "odd": true
+        },
+        {
+          "defense": true,
+          "pierce": true
+        }
+      ],
+      "artifact_sha256": "cffda734c3703f72551216b4bcdce5856a0bdb183432456799987b8eefb5f4a9"
+    },
+    {
+      "harness": "battle",
+      "harness_sha256": "b7c5069ca5aa9a2918cfb2165a9b160daaf8c09e9f4f78cbe9d8c6ffae5830ab",
+      "control": "no-reflect",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "ownAttack": true
+        },
+        {
+          "odd": true
+        },
+        {
+          "defense": true,
+          "pierce": true
+        }
+      ],
+      "artifact_sha256": "fa32d35ec11f2563476312dac813b010ad7a0cba9a56b2be5265913b52a68adc"
+    },
+    {
+      "harness": "search_count",
+      "harness_sha256": "504b4d369ea229ecc255d428472bbcca6a6dcc6978f3ebc0cb85ed6641a522cb",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "bc10d948dc6d44487d1d2d2f03dfa6e23ad82d7958f87fd36d15be4b457f4742"
+    },
+    {
+      "harness": "search_count",
+      "harness_sha256": "504b4d369ea229ecc255d428472bbcca6a6dcc6978f3ebc0cb85ed6641a522cb",
+      "control": "no-count",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "send": true
+        }
+      ],
+      "artifact_sha256": "4461fafda912bdd087fba4062fca33d997b098c919d954baeab1856a11caf7a8"
+    },
+    {
+      "harness": "search_count",
+      "harness_sha256": "504b4d369ea229ecc255d428472bbcca6a6dcc6978f3ebc0cb85ed6641a522cb",
+      "control": "no-renewal",
+      "status": 1,
+      "expected_failures": [
+        {
+          "renewal": true
+        },
+        {
+          "send": true,
+          "renewal": true
+        }
+      ],
+      "artifact_sha256": "2277afe59b7768c2fce1734d7e7bbe14ef8103bf4e089ee42058ddaaacb6f904"
+    },
+    {
+      "harness": "tribute",
+      "harness_sha256": "6964c765f84f7cd6af3b00083c94ebbedaa6aa431021c684a0c04a806a52b499",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "c8ccbe062e49260d168fc4b803ae9b9bb1855b081c5eccf8f43f5a3a5fae1097"
+    },
+    {
+      "harness": "tribute",
+      "harness_sha256": "6964c765f84f7cd6af3b00083c94ebbedaa6aa431021c684a0c04a806a52b499",
+      "control": "no-proto",
+      "status": 1,
+      "expected_failures": [
+        {
+          "noProto": true
+        },
+        {
+          "protoFacedown": true
+        }
+      ],
+      "artifact_sha256": "e179605eb6460b93c0eec0408d48e3dcb4470845471ccd7a22f4e2635b3fbd8d"
+    },
+    {
+      "harness": "tribute",
+      "harness_sha256": "6964c765f84f7cd6af3b00083c94ebbedaa6aa431021c684a0c04a806a52b499",
+      "control": "any-token",
+      "status": 1,
+      "expected_failures": [
+        {
+          "oneToken": true
+        },
+        {
+          "wrongToken": true
+        },
+        {
+          "opponentToken": true
+        }
+      ],
+      "artifact_sha256": "9f5058f799e50539820b9bc7abb18342ca6926a0fc0a4277fa0498d31aabe1c1"
+    },
+    {
+      "harness": "tribute",
+      "harness_sha256": "6964c765f84f7cd6af3b00083c94ebbedaa6aa431021c684a0c04a806a52b499",
+      "control": "no-release",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "zeroLevel": true
+        },
+        {
+          "full": true
+        }
+      ],
+      "artifact_sha256": "f6338f04822bfb48d006441dfc81bc99250bb64e372015172c7d6eb686054e74"
+    },
+    {
+      "harness": "tribute",
+      "harness_sha256": "6964c765f84f7cd6af3b00083c94ebbedaa6aa431021c684a0c04a806a52b499",
+      "control": "any-controller",
+      "status": 1,
+      "expected_failures": [
+        {
+          "opponentToken": true
+        }
+      ],
+      "artifact_sha256": "27e3a40f29e2ff10e0655d586d4fef83684a9058c93b7fa63ec4cf9990a79527"
+    },
+    {
+      "harness": "summon_limit",
+      "harness_sha256": "1483fa3c76c75ae7bcc244bc21f4946e9ef008f8906e509bea226f57869a3592",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "73740bddce32e376f623070685a4afc3e2ddc43740ec7b14b9371b5a085d4d11"
+    },
+    {
+      "harness": "summon_limit",
+      "harness_sha256": "1483fa3c76c75ae7bcc244bc21f4946e9ef008f8906e509bea226f57869a3592",
+      "control": "old-limit",
+      "status": 1,
+      "expected_failures": [
+        {
+          "fusion": true
+        }
+      ],
+      "artifact_sha256": "0ec60f7905ee04890bf618fbfe8f0b0c4c3c01225ed8b9fec14ef68aeeb3a654"
+    },
+    {
+      "harness": "revival",
+      "harness_sha256": "f257134058760966b2536f981c63a63c3658840a489ea57db89cf740c3234844",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "ae71204b23efa8cf5dfa0ac4e90b582e50ce5ebb01eb318ee3140cd2a787eb68"
+    },
+    {
+      "harness": "revival",
+      "harness_sha256": "f257134058760966b2536f981c63a63c3658840a489ea57db89cf740c3234844",
+      "control": "old-limit",
+      "status": 1,
+      "expected_failures": [
+        {}
+      ],
+      "artifact_sha256": "88638b6d9e38474eeafbb02e699e9e30494471904275fe8171870e40ab4c8d92"
+    },
+    {
+      "harness": "revival",
+      "harness_sha256": "f257134058760966b2536f981c63a63c3658840a489ea57db89cf740c3234844",
+      "control": "no-revival",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "fusion": true
+        }
+      ],
+      "artifact_sha256": "8f69bc8ce8b3d645cd435052d173e012a5b7f4a6bdf91a6587d79d62904d1570"
+    },
+    {
+      "harness": "tribute_search",
+      "harness_sha256": "e88e9b5728c52379176863dba1af7c501fe238481dc6b58f3eb4fee13c567b44",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "98dfb1e0f735a85a0fee5d6a282a52c74b56f95deba546c9f35cd49955ec1b4a"
+    },
+    {
+      "harness": "tribute_search",
+      "harness_sha256": "e88e9b5728c52379176863dba1af7c501fe238481dc6b58f3eb4fee13c567b44",
+      "control": "no-search",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "trap": true
+        },
+        {
+          "send": true
+        },
+        {
+          "send": true,
+          "trap": true
+        }
+      ],
+      "artifact_sha256": "04adc5916c5f57214ea2053ca355857d9ff953d85ba16f2e39e7c44b3141f2da"
+    },
+    {
+      "harness": "destinations",
+      "harness_sha256": "af3111c4a12dfb7c7fb7619dd204b8ff78ee9eb358b236cc855b595bdba304d9",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "7ae0cda802d85b83eae80fecdb4f110167fea6f4ae67b4ad8e1a8a17f6e9a380"
+    },
+    {
+      "harness": "destinations",
+      "harness_sha256": "af3111c4a12dfb7c7fb7619dd204b8ff78ee9eb358b236cc855b595bdba304d9",
+      "control": "always-hand",
+      "status": 1,
+      "expected_failures": [
+        {
+          "graveOnly": true
+        },
+        {
+          "graveOnly": true,
+          "trap": true
+        }
+      ],
+      "artifact_sha256": "02a0457e862333812b783e1b061a95a836307403046fa61ab322353a962f394a"
+    },
+    {
+      "harness": "destinations",
+      "harness_sha256": "af3111c4a12dfb7c7fb7619dd204b8ff78ee9eb358b236cc855b595bdba304d9",
+      "control": "always-send",
+      "status": 1,
+      "expected_failures": [
+        {
+          "handOnly": true
+        },
+        {
+          "handOnly": true,
+          "trap": true
+        }
+      ],
+      "artifact_sha256": "2d58bbce0cea94fc831cacb8a2a70b1b3dc5b2a4ce456d1eb9f2b4c12d390f3a"
+    },
+    {
+      "harness": "destinations",
+      "harness_sha256": "af3111c4a12dfb7c7fb7619dd204b8ff78ee9eb358b236cc855b595bdba304d9",
+      "control": "force-choice",
+      "status": 1,
+      "expected_failures": [
+        {
+          "handOnly": true
+        },
+        {
+          "graveOnly": true
+        },
+        {
+          "handOnly": true,
+          "trap": true
+        },
+        {
+          "graveOnly": true,
+          "trap": true
+        }
+      ],
+      "artifact_sha256": "494b80a9d80b1037792a38e5cda660616442027b29e799cf7ab3ad622a7d6be8"
+    },
+    {
+      "harness": "tribute_search",
+      "harness_sha256": "e88e9b5728c52379176863dba1af7c501fe238481dc6b58f3eb4fee13c567b44",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "3b3bf1ea7f179d4f773714ef2f65314a3d5e514af38cd7ffaf541f10e76f40ee"
+    },
+    {
+      "harness": "tribute_search",
+      "harness_sha256": "e88e9b5728c52379176863dba1af7c501fe238481dc6b58f3eb4fee13c567b44",
+      "control": "no-search",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "trap": true
+        },
+        {
+          "send": true
+        },
+        {
+          "send": true,
+          "trap": true
+        }
+      ],
+      "artifact_sha256": "501f46497191c058cac63ca33ceaf47f7619a5d0173da454ccc188314765e653"
+    },
+    {
+      "harness": "tribute_search",
+      "harness_sha256": "e88e9b5728c52379176863dba1af7c501fe238481dc6b58f3eb4fee13c567b44",
+      "control": null,
+      "status": 0,
+      "expected_failures": [],
+      "artifact_sha256": "f0b5941da8b93f6e6d96f418acafb05175d8e96be0ba564f7f4b2c28dcaa0314"
+    },
+    {
+      "harness": "tribute_search",
+      "harness_sha256": "e88e9b5728c52379176863dba1af7c501fe238481dc6b58f3eb4fee13c567b44",
+      "control": "no-search",
+      "status": 1,
+      "expected_failures": [
+        {},
+        {
+          "trap": true
+        },
+        {
+          "send": true
+        },
+        {
+          "send": true,
+          "trap": true
+        }
+      ],
+      "artifact_sha256": "8ed883ff9f4cbe089696756b3a8404f0a2a9b640cfc9e7b35fac43c7efa7261d"
+    }
+  ]
+}
