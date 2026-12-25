@@ -35,7 +35,7 @@ const CLIENTS: Record<ReleaseClient, {
     blurb: "Install every card, script, image, hologram, and format rule needed to play in YGO Omega.",
     installerTitle: "Omega Installer",
     installerCaption: "OMEGA / INSTALL",
-    installerCopy: "Install or update the CCG add-on.",
+    installerCopy: "Close YGO Omega and select its game folder. Setup downloads the database, Lua scripts, banlist, and card images and holograms.",
     groups: ["database", "scripts", "banlist", "arts", "pics", "holograms"],
     stepsTitle: "Install in six steps",
     stepsCopy: "Extract every numbered archive part, then place each component in its matching Omega folder.",
@@ -54,7 +54,7 @@ const CLIENTS: Record<ReleaseClient, {
     blurb: "Install every card, script, image, archetype string, and format rule needed to play in MDPro4.",
     installerTitle: "MDPro4 Installer",
     installerCaption: "MDPRO4 / INSTALL",
-    installerCopy: "Close MDPro4, then select the folder containing MDPro4.exe. The offline setup includes the database, Lua scripts, card strings, banlist, and artwork. It leaves your deck lists alone.",
+    installerCopy: "Close MDPro4 and select its game folder. Offline setup includes the database, Lua scripts, card strings, banlist, and artwork.",
     groups: ["database", "scripts", "strings", "banlist", "pics"],
     stepsTitle: "Install in five steps",
     stepsCopy: "Extract every numbered archive part, then place each component in the MDPro4 Expansions folder.",
@@ -110,7 +110,7 @@ function CopyButton({ value, label = "Copy" }: { value: string; label?: string }
   return <button type="button" className={`download-copy${copied ? " is-copied" : ""}`} onClick={copy} aria-label={`${label}: ${value}`}><Icon name={copied ? "check" : "copy"} /><span>{copied ? "Copied" : label}</span></button>;
 }
 
-function DownloadButton({ file, prominent = false }: { file: ReleaseArtifact; prominent?: boolean }) {
+function DownloadButton({ file }: { file: ReleaseArtifact }) {
   const [progress, setProgress] = useState<number | null>(null);
   const downloadUrl = file.url ?? asset(file.path);
   const download = async () => {
@@ -140,8 +140,8 @@ function DownloadButton({ file, prominent = false }: { file: ReleaseArtifact; pr
       window.location.assign(downloadUrl);
     }
   };
-  return <button type="button" className={`download-action${prominent ? " is-hero" : ""}`} onClick={download} disabled={progress != null}>
-    <Icon name="download" /><span>{progress == null ? (prominent ? "Download for Windows" : "Download") : `Downloading ${progress}%`}</span>
+  return <button type="button" className="download-action" onClick={download} disabled={progress != null}>
+    <Icon name="download" /><span>{progress == null ? "Download" : `Downloading ${progress}%`}</span>
     {progress != null && <i style={{ width: `${progress}%` }} />}
   </button>;
 }
@@ -197,11 +197,14 @@ export default function Downloads() {
         <div className="downloads-installer-mark"><Icon name="window" /></div>
         <div className="downloads-installer-copy"><PrintTitle as="h2" caption={view.installerCaption}>{view.installerTitle}</PrintTitle><p>{view.installerCopy}</p><div className="downloads-requirements"><span><Icon name="check" /> Windows</span><span><Icon name="check" /> {formatBytes(installer.bytes)}</span></div></div>
         <div className="downloads-installer-actions">
-          {client === "mdpro4" && installer.url ? (
-            <div><a className="download-action is-hero" href={installer.url}><Icon name="download" /> Download for Windows</a></div>
-          ) : <DownloadButton file={installer} prominent />}
-          <a href={`https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/ccg-update-feed/CCG_${client}_Updater.exe`}><Icon name="download" /> Download updater</a>
-          {client === "mdpro4" ? <CopyButton value={installer.sha256} label="Copy SHA-256" /> : <Link to="/releases">See release notes <Icon name="arrow" /></Link>}
+          <div className="downloads-installer-buttons">
+            <a className="download-action is-hero" href={installer.url ?? asset(installer.path)}><Icon name="download" /> Download for Windows</a>
+            <a className="download-action is-hero is-updater" href={`https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/ccg-update-feed/CCG_${client}_Updater.exe`}><Icon name="download" /> Download updater</a>
+          </div>
+          <div className="downloads-installer-links">
+            <CopyButton value={installer.sha256} label="Copy SHA-256" />
+            <Link to="/releases">Release notes <Icon name="arrow" /></Link>
+          </div>
         </div>
       </div>}
       {!installer && client === "mdpro4" && !loading && <div className="downloads-notice" role="status">The MDPro4 installer EXE is produced when the release is compiled with Inno Setup. Manual files remain available below.</div>}
