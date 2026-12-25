@@ -195,11 +195,12 @@ export default function Downloads() {
       {Boolean(error) && <div className="downloads-notice is-error">Release metadata could not be loaded.</div>}
       {installer && <div className="downloads-installer">
         <div className="downloads-installer-mark"><Icon name="window" /></div>
-        <div className="downloads-installer-copy"><PrintTitle as="h2" caption={view.installerCaption}>{view.installerTitle}</PrintTitle><p>{view.installerCopy}</p><div className="downloads-requirements"><span><Icon name="check" /> Windows</span><span><Icon name="check" /> {formatBytes(installer.bytes)}</span><span><Icon name="check" /> Safe update</span></div></div>
+        <div className="downloads-installer-copy"><PrintTitle as="h2" caption={view.installerCaption}>{view.installerTitle}</PrintTitle><p>{view.installerCopy}</p><div className="downloads-requirements"><span><Icon name="check" /> Windows</span><span><Icon name="check" /> {formatBytes(installer.bytes)}</span></div></div>
         <div className="downloads-installer-actions">
           {client === "mdpro4" && installer.url ? (
             <div><a className="download-action is-hero" href={installer.url}><Icon name="download" /> Download for Windows</a></div>
           ) : <DownloadButton file={installer} prominent />}
+          <a href={`https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/ccg-update-feed/CCG_${client}_Updater.exe`}><Icon name="download" /> Download updater</a>
           {client === "mdpro4" ? <CopyButton value={installer.sha256} label="Copy SHA-256" /> : <Link to="/releases">See release notes <Icon name="arrow" /></Link>}
         </div>
       </div>}
