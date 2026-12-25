@@ -19,7 +19,7 @@ async function main(){
    let source=fs.readFileSync(file,'utf8');
    if(name==='c'+boss+'.lua'&&process.argv.includes('--no-end-reset'))source=source.replace('change:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)','change:SetReset(RESET_EVENT+RESETS_STANDARD)');
    if(name==='c'+boss+'.lua'&&process.argv.includes('--no-material-limit'))source=source.replace('limit:SetValue(s.matlimit)','limit:SetValue(function() return false end)');
-   if(name==='c'+boss+'.lua'&&process.argv.includes('--no-material-reset'))source=source.replace('limit:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)','limit:SetReset(RESET_EVENT+RESETS_STANDARD)');
+   if(name==='c'+boss+'.lua'&&process.argv.includes('--early-material-reset'))source=source.replace('limit:SetReset(RESET_EVENT+RESETS_STANDARD)','limit:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)');
    return source;
   };
   const duel=core.createDuel({flags:mod.OcgDuelMode.MODE_MR5|mod.OcgDuelMode.PSEUDO_SHUFFLE,seed:[1n,2n,3n,4n],team1:{startingLP:8000,startingDrawCount:0,drawCountPerTurn:0},team2:{startingLP:8000,startingDrawCount:0,drawCountPerTurn:0},cardReader:code=>cards.get(code),scriptReader:reader,errorHandler:(type,message)=>logs.push({type,message})});
@@ -45,7 +45,9 @@ async function main(){
      if(p.player===1){core.duelSetResponse(duel,{type:R.SELECT_IDLECMD,action:A.TO_EP});continue;}
      if(probed!==turn){const pi=p.activates.findIndex(x=>x.code===loss);assert(pi>=0,'Probe unavailable');probed=turn;core.duelSetResponse(duel,{type:R.SELECT_IDLECMD,action:A.SELECT_ACTIVATE,index:pi});continue;}
      const numbers=trace.filter(x=>x.type===M.HINT&&x.hint_type===9&&Number(x.hint)>=700&&Number(x.hint)<800).map(x=>Number(x.hint)).slice(-8);
-     assert.deepEqual(numbers,turn===1?[702,707,712,717,722,727,732,737]:[703,707,713,717,723,727,733,737],'Material restriction or expiry mismatch');if(turn<3){core.duelSetResponse(duel,{type:R.SELECT_IDLECMD,action:A.TO_EP});continue;}done=true;
+     assert.equal(query(L.MZONE).find(c=>c.code===target).level,turn===1?test.level:3,'Level change/reset mismatch');
+     assert.deepEqual(numbers,[702,707,712,717,722,727,732,737],'Material restriction changed after Level reverted');
+     if(turn<3){core.duelSetResponse(duel,{type:R.SELECT_IDLECMD,action:A.TO_EP});continue;}done=true;
     }else if(p.type===M.SELECT_CHAIN){const index=test.lost&&activated?p.selects.findIndex(x=>x.code===loss):-1;core.duelSetResponse(duel,{type:R.SELECT_CHAIN,index:index>=0?index:p.forced?0:null});}
     else if(p.type===M.SELECT_CARD){const index=p.selects.findIndex(x=>x.code===target);assert(index>=0,'Target not offered');core.duelSetResponse(duel,{type:R.SELECT_CARD,indicies:[index]});}
     else if(p.type===M.ANNOUNCE_NUMBER){assert.deepEqual(p.options.map(Number),[4,5,6,7,8],'Declaration range mismatch');core.duelSetResponse(duel,{type:R.ANNOUNCE_NUMBER,value:test.level-4});}
@@ -55,7 +57,7 @@ async function main(){
   }catch(e){failure=e.message;}finally{core.destroyDuel(duel);}
   results.push({test,failure,trace,logs});console.log((failure?'FAIL':'PASS')+' '+JSON.stringify(test)+(failure?': '+failure:''));
  }
- const control=process.argv.includes('--no-material-limit')?'no-material-limit':process.argv.includes('--no-material-reset')?'no-material-reset':null;
+ const control=process.argv.includes('--no-material-limit')?'no-material-limit':process.argv.includes('--early-material-reset')?'early-material-reset':process.argv.includes('--no-end-reset')?'no-end-reset':null;
  fs.writeFileSync(path.join(ROOT,'output/fresh-ccg-september/kali-karkotaka-material'+(control?'-'+control:'')+'.json'),JSON.stringify({engine:'Public OCGCore, full production Karkotaka and candidate metadata; seeded field source and neutral Kali targets, actual Level effect followed by four native material eligibility queries against neutral Kali/non-Kali Extra Deck cards; actual summons untested; native Omega untested',control,results},(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');if(results.some(x=>x.failure))process.exitCode=1;
 }main().catch(e=>{console.error(e);process.exitCode=1;});
 

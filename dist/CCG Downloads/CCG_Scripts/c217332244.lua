@@ -36,7 +36,7 @@ function s.initial_effect(c)
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(STRING_ID,1))
 	e4:SetCategory(CATEGORY_RECOVER)
-	e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
 	e4:SetCode(EVENT_BATTLE_DAMAGE)
 	e4:SetCountLimit(1,id+200)
 	e4:SetCondition(s.reccon)
@@ -128,8 +128,9 @@ function s.atkcost(e,tp,eg,ep,ev,re,r,rp,chk)
 		pay=pay+Duel.AnnounceNumber(tp,table.unpack(opts))*place
 		place=place//10
 	end
+	local before=Duel.GetLP(tp)
 	Duel.PayLPCost(tp,pay)
-	e:SetLabel(pay)
+	e:SetLabel(math.max(0,before-Duel.GetLP(tp)))
 end
 function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()

@@ -1,0 +1,57 @@
+{
+  "matrix": [
+    {
+      "variant": "current-installed",
+      "window": "lower",
+      "pass": 2,
+      "fail": 2,
+      "log": "oceanica-native-timing-probe/current-installed-lower.log",
+      "result": "oceanica-native-timing-probe/current-installed-lower.json"
+    },
+    {
+      "variant": "current-installed",
+      "window": "upper",
+      "pass": 0,
+      "fail": 4,
+      "log": "oceanica-native-timing-probe/current-installed-upper.log",
+      "result": "oceanica-native-timing-probe/current-installed-upper.json"
+    },
+    {
+      "variant": "current-reservation",
+      "window": "lower",
+      "pass": 0,
+      "fail": 4,
+      "log": "oceanica-native-timing-probe/current-reservation-lower.log",
+      "result": "oceanica-native-timing-probe/current-reservation-lower.json"
+    },
+    {
+      "variant": "current-reservation",
+      "window": "upper",
+      "pass": 0,
+      "fail": 4,
+      "log": "oceanica-native-timing-probe/current-reservation-upper.log",
+      "result": "oceanica-native-timing-probe/current-reservation-upper.json"
+    },
+    {
+      "variant": "current-success-listener",
+      "window": "lower",
+      "pass": 4,
+      "fail": 0,
+      "log": "oceanica-native-timing-probe/current-success-listener-lower.log",
+      "result": "oceanica-native-timing-probe/current-success-listener-lower.json"
+    },
+    {
+      "variant": "current-success-listener",
+      "window": "upper",
+      "pass": 0,
+      "fail": 4,
+      "log": "oceanica-native-timing-probe/current-success-listener-upper.log",
+      "result": "oceanica-native-timing-probe/current-success-listener-upper.json"
+    }
+  ],
+  "coreEvidence": {
+    "enqueue": "gemini-core-reference/libduel.cpp:463 shows the one reserved summon being overwritten",
+    "flush": "gemini-core-reference/processor.cpp:4557 and :4584 dequeue the reservation when a link or chain ends",
+    "qualification": "Reviewed local reference and confirmed timing in public-core fixtures. Native Omega behavior remains unverified."
+  }
+}

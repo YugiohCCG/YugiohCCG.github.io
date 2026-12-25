@@ -20,7 +20,7 @@ async function main(){
  if(control==='any-controller')lua=lua.replace('c:IsControler(fc:GetControler()) and s.matfilter(c,fc)','s.matfilter(c,fc)');
  if(control==='no-proto')lua=lua.replace('Duel.IsExistingMatchingCard(s.ctrlfilter,tp,LOCATION_MZONE,0,1,nil)','true');
  if(control==='any-token')lua=lua.replace('c:IsCode(TOKEN_PROTOGENIC) and c:IsLevelAbove(1)','c:IsLevelAbove(1)');
- if(control==='no-release')lua=lua.replace('Duel.Release(g,REASON_SPSUMMON+REASON_MATERIAL)','do end');
+ if(control==='no-release')lua=lua.replace('Duel.Release(g,REASON_SPSUMMON+REASON_MATERIAL)','0');
  }return lua;
  };
  const duel=core.createDuel({flags:mod.OcgDuelMode.MODE_MR5|mod.OcgDuelMode.PSEUDO_SHUFFLE,seed:[1n,2n,3n,4n],team1:{startingLP:8000,startingDrawCount:0,drawCountPerTurn:0},team2:{startingLP:8000,startingDrawCount:0,drawCountPerTurn:0},cardReader:code=>cards.get(code),scriptReader:reader,errorHandler:(type,message)=>logs.push({type,message})});

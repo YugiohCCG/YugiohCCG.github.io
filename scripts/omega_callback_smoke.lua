@@ -27,7 +27,7 @@ local single_card_methods={
 	GetOwnerTarget=true,GetPreviousEquipTarget=true,
 }
 local effect_card_methods={
-	GetActivateEffect=true,GetReasonEffect=true,GetCardEffect=true,
+	GetActivateEffect=true,GetReasonEffect=true,GetCardEffect=true,IsHasEffect=true,
 }
 
 card_mt.__len=function() return 1 end
@@ -82,10 +82,11 @@ card=setmetatable({},card_mt)
 group=setmetatable({card},group_mt)
 effect=setmetatable({},effect_mt)
 
+-- Omega creates the card table before evaluating either script style.
+local card_script={}
+_G["c"..current_id]=card_script
 function GetID()
-	local script={}
-	_G["c"..current_id]=script
-	return script,current_id,0
+	return card_script,current_id,0
 end
 
 local function lazy_namespace(default)
@@ -160,6 +161,7 @@ aux.TRUE=function() return true end
 aux.Stringid=function() return 1 end
 aux.NecroValleyFilter=function(f) return f or function() return true end end
 aux.UnionEquipFilter=function(f) return f end
+aux.AddDrytronSpSummonEffect=function() return effect end
 aux.AddEquipProcedure=function() return effect end
 aux.AddLinkProcedure=function() return effect end
 aux.FilterBoolFunction=function(f,...)
@@ -201,16 +203,19 @@ CCG_GLOBAL_CHECKS={}
 c29724053={[0]=1,[1]=1}
 
 setmetatable(_G,{__index=function(t,key)
+	if key=="CCGSylvan" then return nil end
 	rawset(t,key,1)
 	return 1
 end})
 
+Duel.LoadScript=function(name)
+    if not name:match("^c%d+%.lua$") then return end
+    local directory=script_path:match("^(.*[/\\])") or ""
+    local loader=assert(loadfile(directory..name))
+    loader()
+end
 assert(loadfile(script_path))()
 local script=assert(_G["c"..current_id],"GetID table was not created")
-if type(script)~="table" then
-	print("SKIP compatibility loader")
-	os.exit(0)
-end
 local init_ok,init_err=pcall(script.initial_effect,card)
 if not init_ok then
 	print("calls=0 failures=1")
@@ -224,10 +229,10 @@ local calls=0
 local function argument_for(name)
 	if not name then return 1 end
 	if name=="e" or name=="se" or name=="re" or name=="te" or name=="pe" then return effect end
-	if name=="g" or name:match("g$") or name:match("^g%d+$") or name=="selected" or name=="mat" then return group end
+	if name=="group" or name=="g" or name:match("g$") or name:match("^g%d+$") or name=="selected" or name=="mat" then return group end
 	if name=="f" or name=="filter" then return function() return true end end
 	if name=="state" then return {} end
-	if name=="victim" or name=="handler" then return card end
+	if name=="recipient" or name=="victim" or name=="handler" then return card end
 	if name=="chk" then return 0 end
 	if name=="chkc" then return nil end
 	if name=="c" or name=="tc" or name=="mc" or name=="rc" or name=="sc" or name=="ec" or name=="syncard"

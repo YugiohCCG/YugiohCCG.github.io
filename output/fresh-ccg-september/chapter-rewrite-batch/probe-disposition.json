@@ -1,0 +1,10 @@
+{
+  "status": "inconclusive fixture probe, not a confirmed production defect",
+  "finding": "In the public OCGCore fixture, EFFECT_FLAG_CANNOT_INACTIVATE and a global EFFECT_CANNOT_INACTIVATE did not make Duel.IsChainNegatable return false. An observer asserting that premise failed, so this does not establish a Chapter condition bug. Removed the unvalidated probe; no Chapter production change.",
+  "comparables": [
+    "tmp/omega_scripts/c100259009.lua",
+    "tmp/omega_scripts/c10131855.lua",
+    "tmp/omega_scripts/c101203003.lua"
+  ],
+  "next": "Native Chapter activation, replacement behavior and End Phase shuffle; do not infer a bug from the two failed fixture assertions."
+}

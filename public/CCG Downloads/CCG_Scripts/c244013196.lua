@@ -10,6 +10,7 @@ function s.initial_effect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
 	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
 	e0:SetCode(EFFECT_SPSUMMON_CONDITION)
+	e0:SetValue(function(e) return e:GetHandler():IsStatus(STATUS_PROC_COMPLETE) end)
 	c:RegisterEffect(e0)
 	--Cannot be Normal Summoned/Set
 	local e1=Effect.CreateEffect(c)
@@ -38,7 +39,6 @@ function s.initial_effect(c)
 	e4:SetType(EFFECT_TYPE_QUICK_O)
 	e4:SetCode(EVENT_FREE_CHAIN)
 	e4:SetRange(LOCATION_MZONE)
-	e4:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e4:SetHintTiming(0,TIMINGS_CHECK_MONSTER+TIMING_MAIN_END)
 	e4:SetCountLimit(1,id)
 	e4:SetCondition(function() return Duel.IsMainPhase() end)
@@ -96,22 +96,21 @@ function s.negcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.SelectReleaseGroup(tp,s.tkfilter,1,1,nil)
 	Duel.Release(g,REASON_COST)
 end
-function s.negfilter(c,e)
-	return c:IsFaceup() and c:IsType(TYPE_MONSTER) and c:IsCanBeEffectTarget(e)
+function s.negfilter(c)
+	return c:IsFaceup() and c:IsType(TYPE_MONSTER)
 end
-function s.negtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_MZONE) and s.negfilter(chkc,e) end
-	if chk==0 then return Duel.IsExistingTarget(s.negfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil,e) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_NEGATE)
-	Duel.SelectTarget(tp,s.negfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil,e)
+function s.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.negfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
 end
 function s.counterfilter(c)
 	return c:GetTurnCounter()>0
 end
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local tc=Duel.GetFirstTarget()
-	if not (c:IsRelateToEffect(e) and tc and tc:IsRelateToEffect(e) and tc:IsFaceup()) then return end
+	if not (c:IsRelateToEffect(e) and c:IsFaceup()) then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISABLE)
+	local tc=Duel.SelectMatchingCard(tp,s.negfilter,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil):GetFirst()
+	if not tc then return end
 	local atk=math.max(0,tc:GetAttack())
 	local def=math.max(0,tc:GetDefense())
 	local e1=Effect.CreateEffect(c)
@@ -123,6 +122,8 @@ function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	e2:SetCode(EFFECT_DISABLE_EFFECT)
 	e2:SetValue(RESET_TURN_SET)
 	tc:RegisterEffect(e2)
+	if atk==0 and def==0 then return end
+	local oldatk,olddef=c:GetAttack(),c:GetDefense()
 	local e3=Effect.CreateEffect(c)
 	e3:SetType(EFFECT_TYPE_SINGLE)
 	e3:SetCode(EFFECT_UPDATE_ATTACK)
@@ -133,6 +134,7 @@ function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	e4:SetCode(EFFECT_UPDATE_DEFENSE)
 	e4:SetValue(def)
 	c:RegisterEffect(e4)
+	if c:GetAttack()<=oldatk and c:GetDefense()<=olddef then return end
 	local locations=LOCATION_HAND+LOCATION_DECK+LOCATION_EXTRA+LOCATION_MZONE+LOCATION_SZONE+LOCATION_GRAVE+LOCATION_REMOVED
 	local g=Duel.GetMatchingGroup(s.counterfilter,tp,locations,locations,nil)
 	for cc in aux.Next(g) do cc:SetTurnCounter(cc:GetTurnCounter()+1) end

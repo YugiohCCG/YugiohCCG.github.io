@@ -64,7 +64,7 @@ function buildCarouselOffsets(total: number) {
 export default function Home() {
   const { pathname } = useLocation();
   const print = isPrintPath(pathname);
-  usePageMeta("Home", "Latest custom card releases, news, format updates, and YGO Omega tools.");
+  usePageMeta();
   const { open } = useImageViewer();
   const { cards: customVisible } = useCards({
     includeTCG: false,

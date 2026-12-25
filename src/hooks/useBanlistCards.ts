@@ -133,7 +133,7 @@ export default function useBanlistCards(format: string = "TCG"): UseBanlistRetur
   const withLegal = <T extends Card>(cards: T[]) =>
     cards.map((c) => {
       const legal = legalFor(c);
-      return legal ? { ...c, legal } : c;
+      return legal ? { ...c, legal: { ...legal, tobereleased: c.legal?.tobereleased } } : c;
     });
 
   return { legalById, legalByName, legalFor, withLegal, loading, error };

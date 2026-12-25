@@ -1,0 +1,16 @@
+(node:2976) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS {"hand":false,"special":false}
+PASS {"hand":false,"special":true}
+PASS {"hand":true,"special":false}
+PASS {"hand":true,"special":true}
+PASS {"full":true}
+PASS {"full":true,"special":true}
+PASS {"hand":true,"wrongSet":true}
+PASS {"hand":true,"publicHand":true}
+PASS {"hand":true,"publicHand":true,"deckAlternative":true}
+PASS {"hand":true,"interrupt":true}
+FAIL {"countReset":true}: Second copy shares the activation limit
+
+0 !== -1
+

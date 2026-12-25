@@ -1,21 +1,22 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto'),{pathToFileURL}=require('node:url'),{candidateCard}=require('./fresh_current_card.cjs');
+const installed=process.argv.includes('--installed');
 const ROOT=path.resolve(__dirname,'..'),boss=212377618,lab=900001210,filler=900001211,helper=900001212,helper2=900001213,helper3=900001214;
 async function main(){
- const mod=await import(pathToFileURL(path.join(path.dirname(require.resolve('@n1xx1/ocgcore-wasm')),'dist/index.js')).href);
+ const mod=installed?await require('./fresh_corrected_card_data_transport.cjs').loadCorrectedTransport():await import(pathToFileURL(path.join(path.dirname(require.resolve('@n1xx1/ocgcore-wasm')),'dist/index.js')).href);
  const {OcgMessageType:M,OcgResponseType:R,OcgLocation:L,OcgPosition:P,OcgProcessResult:S,SelectIdleCMDAction:A,OcgQueryFlags:Q}=mod;
  const core=await mod.default({sync:true,print(){},printErr(){}}),results=[];
  const control=['no-membership','wrong-type'].find(c=>process.argv.includes('--'+c));
  for(const test of [{},{set:true}]){
  const logs=[],trace=[],base={alias:0,setcodes:[],type:17,level:2,attribute:1,race:1n,attack:100,defense:100,lscale:0,rscale:0,link_marker:0};
- const cards=new Map([[boss,candidateCard(boss)],[lab,{...base,code:lab,type:33,setcodes:test.wrongSet?[]:[0x8d]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:2}],[helper3,{...base,code:helper3,type:2}]]);
+ const cards=new Map([[boss,(installed?require('./fresh_installed_card.cjs').candidateCard:candidateCard)(boss)],[lab,{...base,code:lab,type:33,setcodes:test.wrongSet?[]:[0x8d]}],[filler,{...base,code:filler,type:2}],[helper,{...base,code:helper,type:2}],[helper2,{...base,code:helper2,type:2}],[helper3,{...base,code:helper3,type:2}]]);
  if(control==='no-membership')cards.get(boss).setcodes=[];
  if(control==='wrong-type')cards.get(boss).type=33;
  const reader=name=>{
  if(name==='c'+helper+'.lua')return `local s,id=GetID() function s.initial_effect(c) local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_ACTIVATE) e:SetCode(EVENT_FREE_CHAIN) e:SetOperation(function(e,tp) local ok=true for _,loc in ipairs{LOCATION_HAND,LOCATION_DECK,LOCATION_GRAVE,LOCATION_REMOVED,LOCATION_MZONE} do local g=Duel.GetMatchingGroup(Card.IsCode,tp,loc,0,nil,${boss}) local tc=g:GetFirst() ok=ok and g:GetCount()==1 and tc:IsSetCard(0x9c9) and tc:IsType(TYPE_NORMAL) and not tc:IsType(TYPE_EFFECT) and tc:GetLevel()==2 and tc:GetAttack()==1000 and tc:GetDefense()==0 and tc:IsAttribute(ATTRIBUTE_LIGHT) and tc:IsRace(RACE_WARRIOR) end Duel.Hint(HINT_NUMBER,tp,ok and 901 or 900) end) c:RegisterEffect(e) end`;
 
  if([lab,filler].some(c=>name==='c'+c+'.lua'))return 'local s,id=GetID() function s.initial_effect(c) end';if(name==='c0.lua')return '';
- const file=[path.join(ROOT,'public/CCG Downloads/CCG_Scripts',name),path.join(ROOT,'tmp/omega_scripts',name)].find(f=>fs.existsSync(f));assert(file,'Missing '+name);let lua=fs.readFileSync(file,'utf8');
+ const file=[installed?path.join(process.env.CCG_OMEGA_SCRIPTS,name):path.join(ROOT,'public/CCG Downloads/CCG_Scripts',name),path.join(ROOT,'tmp/omega_scripts',name)].find(f=>fs.existsSync(f));assert(file,'Missing '+name);let lua=fs.readFileSync(file,'utf8');
 return lua;
  };
  const duel=core.createDuel({flags:mod.OcgDuelMode.MODE_MR5|mod.OcgDuelMode.PSEUDO_SHUFFLE,seed:[1n,2n,3n,4n],team1:{startingLP:8000,startingDrawCount:0,drawCountPerTurn:0},team2:{startingLP:8000,startingDrawCount:0,drawCountPerTurn:0},cardReader:code=>cards.get(code),scriptReader:reader,errorHandler:(type,message)=>logs.push({type,message})});
@@ -43,6 +44,6 @@ return lua;
  }assert(done,'Step limit');
  }catch(e){failure=e.message;}finally{core.destroyDuel(duel);}results.push({test,failure,trace,logs});console.log((failure?'FAIL':'PASS')+' '+JSON.stringify(test)+(failure?': '+failure:''));
  }
- fs.writeFileSync(path.join(ROOT,'output/fresh-ccg-september/current-cassiopeia-normal'+(control?'-'+control:'')+'.json'),JSON.stringify({scope:'Cassiopeia current metadata: native Galactica membership/Normal type/printed stats in Hand Deck GY banishment face-up field; actual Normal Summon and Normal Set. Neutral inspection Spell. No API adapters. Native Omega and interactions unverified',control,script_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'public/CCG Downloads/CCG_Scripts/c'+boss+'.lua'))).digest('hex'),results},(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');if(results.some(r=>r.failure))process.exitCode=1;
+ fs.writeFileSync(path.join(ROOT,'output/fresh-ccg-september/current-cassiopeia-normal'+(installed?'-installed':'')+(control?'-'+control:'')+'.json'),JSON.stringify({scope:'Cassiopeia current metadata: native Galactica membership/Normal type/printed stats in Hand Deck GY banishment face-up field; actual Normal Summon and Normal Set. Neutral inspection Spell. No API adapters. Native Omega and interactions unverified',control,script_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(installed?process.env.CCG_OMEGA_SCRIPTS:path.join(ROOT,'public/CCG Downloads/CCG_Scripts'),'c'+boss+'.lua'))).digest('hex'),results},(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');if(results.some(r=>r.failure))process.exitCode=1;
 }main().catch(e=>{console.error(e);process.exitCode=1;});
 

@@ -1,0 +1,12 @@
+(node:28076) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL {"hand":false,"special":false}: Actual summon/banish destination or interrupted recipient
+PASS {"hand":false,"special":true}
+FAIL {"hand":true,"special":false}: Actual summon/banish destination or interrupted recipient
+PASS {"hand":true,"special":true}
+PASS {"full":true}
+PASS {"full":true,"special":true}
+PASS {"hand":true,"wrongSet":true}
+PASS {"hand":true,"publicHand":true}
+FAIL {"hand":true,"publicHand":true,"deckAlternative":true}: Actual summon/banish destination or interrupted recipient
+PASS {"hand":true,"interrupt":true}

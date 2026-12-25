@@ -9,8 +9,8 @@ const { DatabaseSync } = require("node:sqlite");
 
 const ROOT = path.resolve(__dirname, "..");
 const CARDS_PATH = path.join(ROOT, "src", "data", "cards.json");
-const DB_PATH = path.join(ROOT, "public", "CCG Downloads", "CCG_Database", "CCG_v1.db");
-const SCRIPTS_PATH = path.join(ROOT, "public", "CCG Downloads", "CCG_Scripts");
+const DB_PATH = process.env.CCG_INSTALLED_CARD_DB || path.join(ROOT, "public", "CCG Downloads", "CCG_Database", "CCG_v1.db");
+const SCRIPTS_PATH = process.env.CCG_OMEGA_SCRIPTS || path.join(ROOT, "public", "CCG Downloads", "CCG_Scripts");
 const DEFAULT_OUTPUT = path.join(ROOT, "scripts", "output", "omega_headless_registration_audit.json");
 const SUPPORT_FILES = ["constant.lua", "utility.lua", "procedure.lua"];
 const NORMAL_FILLER = 89631139;
@@ -123,8 +123,28 @@ async function main() {
     ),
   );
 
-  const activeCards = JSON.parse(fs.readFileSync(CARDS_PATH, "utf8"));
+  const catalog = JSON.parse(fs.readFileSync(CARDS_PATH, "utf8"));
   const cardData = loadCardData();
+  const previews = [];
+  const catalogCodes = new Set(catalog.map(card => Number(card.passcode)));
+  const database = new DatabaseSync(DB_PATH, { readOnly: true });
+  // Omega also stores prompt strings as token rows. They are not playable cards.
+  const additional = database.prepare(
+    "select d.id as passcode, t.name from datas d left join texts t on t.id=d.id where (d.type & 16384)=0 order by d.id"
+  ).all().filter(card => !catalogCodes.has(card.passcode));
+  database.close();
+  const extraOnly = process.argv.includes("--database-only");
+  const includeExtra = extraOnly || process.argv.includes("--include-database");
+  const activeCards = (extraOnly ? [] : catalog).filter((card) => {
+    const script = path.join(SCRIPTS_PATH, `c${card.passcode}.lua`);
+    if (card.legal?.tobereleased === false && !cardData.has(Number(card.passcode)) && !fs.existsSync(script)) {
+      previews.push({ passcode: card.passcode, name: card.name });
+      return false;
+    }
+    return true;
+  });
+  if (includeExtra) activeCards.push(...additional);
+  if (!activeCards.length) throw new Error("No cards selected for verification");
   const coreModule = await loadCoreModule(corePackageDirectory);
   const {
     default: createCore,
@@ -140,6 +160,13 @@ async function main() {
   for (const card of activeCards) {
     const code = Number(card.passcode);
     const sourcePath = path.join(SCRIPTS_PATH, `c${code}.lua`);
+    if (!fs.existsSync(sourcePath)) {
+      results.push({
+        card_id: code, card_name: card.name, script: path.basename(sourcePath),
+        status: "failed", errors: ["Missing card script"], runtime_logs: [],
+      });
+      continue;
+    }
     const source = fs.readFileSync(sourcePath, "utf8");
     const requestedScripts = [];
     const missingCardData = new Set();
@@ -262,6 +289,9 @@ async function main() {
     : [];
   const report = {
     schema_version: 1,
+    website_only_previews: previews,
+    scope: extraOnly ? "outside_catalog" : includeExtra ? "catalog_and_database" : "catalog",
+    outside_catalog: additional,
     mode: fieldProbe ? "faceup_field_probe" : "registration",
     engine: "@n1xx1/ocgcore-wasm",
     engine_version: coreVersion,

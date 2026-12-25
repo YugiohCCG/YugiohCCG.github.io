@@ -43,8 +43,8 @@ function s.maincon(e,tp)
 	return Duel.IsMainPhase() and Duel.IsExistingMatchingCard(s.linkfilter,tp,LOCATION_MZONE,0,1,nil)
 end
 function s.linkfilter(c) return c:IsFaceup() and c:IsSetCard(SET_SCARSTECH) and c:IsType(TYPE_LINK) end
-function s.chainop(e,tp,eg,ep,ev)
-	if ev<3 then return end
+function s.chainop(e,tp,eg,ep,ev,re)
+	if ev<3 or not re:IsHasType(EFFECT_TYPE_ACTIVATE) then return end
 	for p=0,1 do Duel.RegisterFlagEffect(p,id,RESET_PHASE+PHASE_END,0,1) end
 end
 function s.spfilter(c,e,tp) return c:IsSetCard(SET_SCARSTECH) and c:IsType(TYPE_MONSTER) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) end
@@ -64,12 +64,7 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.Release(c,REASON_COST)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then
-		if e:GetLabel()==0 then return true end
-		local g=Duel.GetMatchingGroup(s.spfilter,tp,LOCATION_DECK,0,nil,e,tp)
-		local ft=math.min(#g,Duel.GetLocationCount(tp,LOCATION_MZONE))
-		return ft>0 and g:CheckSubGroup(s.sumcheck,1,ft,e,tp,e:GetLabel())
-	end
+	if chk==0 then return true end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
 end
 function s.splimit(e,c) return not c:IsSetCard(SET_SCARSTECH) end

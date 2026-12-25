@@ -27,14 +27,18 @@ function s.initial_effect(c)
 	e1:SetOperation(s.spop)
 	e1:SetValue(function(e) return 0,e:GetLabel()==1 and 0 or 0xff end)
 	c:RegisterEffect(e1)
-	--Opponent takes half the battle damage you would have taken
- local e2=Effect.CreateEffect(c)
- e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
- e2:SetCode(EVENT_PRE_BATTLE_DAMAGE)
- e2:SetRange(LOCATION_MZONE)
- e2:SetCondition(s.damcon)
- e2:SetOperation(s.damop)
- c:RegisterEffect(e2)
+	--Reflect battle damage, then halve the reflected share
+	local e2=Effect.CreateEffect(c)
+	e2:SetType(EFFECT_TYPE_SINGLE)
+	e2:SetCode(EFFECT_REFLECT_BATTLE_DAMAGE)
+	e2:SetValue(1)
+	c:RegisterEffect(e2)
+	local e3=Effect.CreateEffect(c)
+	e3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e3:SetCode(EVENT_PRE_BATTLE_DAMAGE)
+	e3:SetRange(LOCATION_MZONE)
+	e3:SetOperation(s.damop)
+	c:RegisterEffect(e3)
 	--If Special Summoned from the Extra Deck: add or send 1 "Taxis" Spell/Trap
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(STRING_ID,1))
@@ -90,12 +94,14 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp,c)
 	if Duel.Release(g,REASON_SPSUMMON+REASON_MATERIAL)~=#g then e:SetLabel(1) end
 	g:DeleteGroup()
 end
-function s.damcon(e,tp,eg,ep)
- return ep==tp and e:GetHandler():GetBattleTarget()~=nil
-end
 function s.damop(e,tp,eg,ep,ev)
- Duel.ChangeBattleDamage(tp,0)
- Duel.ChangeBattleDamage(1-tp,math.floor(ev/2),false)
+	local c=e:GetHandler()
+	local tc=c:GetBattleTarget()
+	if not tc or ep==tp then return end
+	local both=c:IsHasEffect(EFFECT_BOTH_BATTLE_DAMAGE) or tc:IsHasEffect(EFFECT_BOTH_BATTLE_DAMAGE)
+	if not both and not eg:IsContains(tc) then return end
+	-- When both players would take equal damage, reflection combines both shares.
+	Duel.ChangeBattleDamage(ep,math.floor(ev*(both and 0.75 or 0.5)))
 end
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonLocation(LOCATION_EXTRA)

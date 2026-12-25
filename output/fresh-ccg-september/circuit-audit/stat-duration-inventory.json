@@ -1,0 +1,468 @@
+{
+  "scripts": 704,
+  "candidates": [
+    {
+      "script": "c212413422.lua",
+      "name": "Gaia, the Iron Clad Knight",
+      "clauses": [
+        "If this card is Special Summoned: You can target 1 Dragon monster on the field or in either GY; banish this card and that target, and if you do, Special Summon 1 Fusion Monster from your Extra Deck that specifically lists a \"Gaia The Fierce Knight\" monster as Fusion Material, and if you do that, it gains 2600 ATK until the End Phase."
+      ],
+      "contexts": [
+        {
+          "line": 107,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\t\t\te1:SetValue(2600)",
+            "\t\t\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\t\t\tsc:RegisterEffect(e1)",
+            "\t\t\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c213615627.lua",
+      "name": "The Fruted Warrior",
+      "clauses": [
+        "During the Main Phase (Quick Effect): You can Tribute 1 other WATER monster from your hand or field; this card gains ATK equal to that monster’s ATK or DEF (whichever is higher) until the end of this turn."
+      ],
+      "contexts": [
+        {
+          "line": 78,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\te1:SetValue(e:GetLabel())",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\tc:RegisterEffect(e1)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c215853847.lua",
+      "name": "Rigel the Thousand-Armed",
+      "clauses": [
+        "During your Main Phase: You can activate this effect; for the rest of this turn, this card gains ATK equal to the combined Link Rating of the monsters used to Link Summon this card x1000, also, it can attack all monsters your opponent controls, once each."
+      ],
+      "contexts": [
+        {
+          "line": 63,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\te1:SetValue(val)",
+            "\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\tc:RegisterEffect(e1)",
+            "\tlocal e2=Effect.CreateEffect(c)"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c216140411.lua",
+      "name": "Fruteopia",
+      "clauses": [
+        "You can banish this card from your GY; all WATER monsters you control gain 400 ATK this turn for each Defense Position monster your opponent controls."
+      ],
+      "contexts": [
+        {
+          "line": 120,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\te1:SetValue(ct*400)",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e1)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c219047593.lua",
+      "name": "Phantasm Spiral Resurgence",
+      "clauses": [
+        "If the equipped monster battles your opponent's monster: Halve that monster's ATK and DEF, also, negate its effect until the end of this turn (including in the GY)."
+      ],
+      "contexts": [
+        {
+          "line": 82,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL)",
+            "\te1:SetValue(math.ceil(atk/2))",
+            "\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\ttc:RegisterEffect(e1)",
+            "\tif not tc:IsType(TYPE_LINK) then"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c219714894.lua",
+      "name": "Phlogistic Ignition",
+      "clauses": [
+        "Inflict damage to your opponent equal to half the LP you paid this turn, then, if you control a FIRE Dragon monster you can make all FIRE monsters you currently control gain ATK equal to half the damage inflicted."
+      ],
+      "contexts": [
+        {
+          "line": 75,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\t\t\te1:SetValue(val)",
+            "\t\t\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\t\t\ttc:RegisterEffect(e1)",
+            "\t\t\t\ttc=g:GetNext()"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c225161820.lua",
+      "name": "Aquamarine Glaucus",
+      "clauses": [
+        "(Quick Effect): You can target 1 monster on the field; reduce its ATK to 0, and if you do, this card gains ATK equal to half that monster's original ATK until the end of this turn."
+      ],
+      "contexts": [
+        {
+          "line": 90,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\t\te2:SetValue(math.floor(preatk/2))",
+            "\t\t\te2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\t\tc:RegisterEffect(e2)",
+            "\t\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c226902471.lua",
+      "name": "Galataxian Battle Tactics",
+      "clauses": [
+        "(This card is also treated as a \"Galactica\" card.) Once per turn, during your turn, when you activate \"Galataxian Battle Tactics\", you can also send 1 \"Galactica\" Spell/Trap with a different name from your Deck to the GY; make all monsters your opponent currently controls lose or gain ATK/DEF equal to their current ATK/DEF until the end of this turn."
+      ],
+      "contexts": [
+        {
+          "line": 46,
+          "context": [
+            "EFFECT_UPDATE_ATTACK) ea:SetValue(tc:GetAttack()*sign) ea:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END) tc:RegisterEffect(ea)",
+            "\t\tlocal ed=ea:Clone() ed:SetCode(EFFECT_UPDATE_DEFENSE) ed:SetValue(tc:GetDefense()*sign) tc:RegisterEffect(ed)",
+            "\tend",
+            "end",
+            "function s.rmfilter(c) return c:IsSetCard(SET_GALACTICA) and c:IsType(TYPE_SPELL+TYPE_TRA"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c227610954.lua",
+      "name": "Zenatil, Criminal Bookkeeper of Crying Chaos",
+      "clauses": [
+        "If this card points to a \"Crying Chaos\" Synchro Monster(s): You can make this card gain ATK equal to half the ATK of a monster it points to until the end of the turn."
+      ],
+      "contexts": [
+        {
+          "line": 76,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\te1:SetValue(math.ceil(tc:GetAttack()/2))",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_DISABLE+RESET_PHASE+PHASE_END)",
+            "\t\tc:RegisterEffect(e1)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c234296128.lua",
+      "name": "Revelation of Crying Chaos",
+      "clauses": [
+        "When your opponent activates a card or effect that would make a card you control leave the field (Quick Effect): You can Tribute 1 \"Crying Chaos\" monster you control; Negate that effect, and if you do, this card gains ATK equal to the Tributed monster's combined ATK and DEF until the end of this turn."
+      ],
+      "contexts": [
+        {
+          "line": 100,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\te1:SetValue(e:GetLabel())",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_DISABLE+RESET_PHASE+PHASE_END)",
+            "\t\te:GetHandler():RegisterEffect(e1)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c234984156.lua",
+      "name": "Recollection: A Lesson in Iron",
+      "clauses": [
+        "Pay 1000 LP, then target 1 face-up \"Vir Pedicae Mortis\" monster you control; until the end of this turn, it gains 500 ATK, also it cannot be targeted or destroyed by card effects."
+      ],
+      "contexts": [
+        {
+          "line": 43,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\te1:SetValue(500)",
+            "\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\ttc:RegisterEffect(e1)",
+            "\tlocal e2=Effect.CreateEffect(e:GetHandler())"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c236158052.lua",
+      "name": "The Blue Frute",
+      "clauses": [
+        "If this card is Tributed: You can target 1 face-up monster your opponent controls; this turn, its ATK/DEF becomes 0, also if this card was Tributed in face-down Defense Position, banish it when it leaves the field."
+      ],
+      "contexts": [
+        {
+          "line": 64,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL)",
+            "\t\te1:SetValue(0)",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e1)",
+            "\t\tlocal e2=e1:Clone()"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c236616849.lua",
+      "name": "Shining Brigade - Revenge Division",
+      "clauses": [
+        "If a \"Shining Brigade\" card you control leaves the field because of your opponent's card: You can Special Summon this card from your GY, then inflict damage to your opponent equal to the ATK of the monster your opponent controls with the highest ATK.",
+        "You can detach 2 materials from this card: Double the ATK/DEF of all \"Shining Brigade\" monsters you control until the End Phase."
+      ],
+      "contexts": [
+        {
+          "line": 106,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL)",
+            "\t\te1:SetValue(tc:GetAttack()*2)",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e1)",
+            "\t\tlocal e2=e1:Clone()"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c236744343.lua",
+      "name": "Entity's Realm - Pedicae Estate",
+      "clauses": [
+        "Once per turn: You can target 1 face-up monster you control that is a \"Vir Pedicae Mortis\" monster or \"Pedicae's Papa\"; until the end of this turn, double its ATK, also it can attack all monsters your opponent controls, once each."
+      ],
+      "contexts": [
+        {
+          "line": 78,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL)",
+            "\te1:SetValue(atk*2)",
+            "\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\ttc:RegisterEffect(e1)",
+            "\tlocal e2=Effect.CreateEffect(e:GetHandler())"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c248638801.lua",
+      "name": "Chaos Honest",
+      "clauses": [
+        "● LIGHT: That monster gains ATK equal to the ATK of the opponent's monster it is battling, until the end of this turn.",
+        "● DARK: That opponent's monster loses ATK equal to its own ATK, until the end of this turn."
+      ],
+      "contexts": [
+        {
+          "line": 88,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\te1:SetValue(math.max(0,oc:GetAttack()))",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e1)",
+            "\tend"
+          ]
+        },
+        {
+          "line": 96,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\te2:SetValue(-math.max(0,oc:GetAttack()))",
+            "\t\te2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\toc:RegisterEffect(e2)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c248891593.lua",
+      "name": "Scarstech Circuit",
+      "clauses": [
+        "Once per chain, when your opponent activates a card or effect: You can make all monsters your opponent controls lose 100 ATK or DEF."
+      ],
+      "contexts": [
+        {
+          "line": 80,
+          "context": [
+            "EFFECT_UPDATE_ATTACK or EFFECT_UPDATE_DEFENSE)",
+            "\t\te1:SetValue(-100)",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e1)",
+            "\tend"
+          ]
+        },
+        {
+          "line": 80,
+          "context": [
+            "EFFECT_UPDATE_DEFENSE)",
+            "\t\te1:SetValue(-100)",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e1)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c253472430.lua",
+      "name": "A Whisper of Crying Chaos",
+      "clauses": [
+        "If you control \"Dragon of Crying Chaos\", while this card is in your GY: You can banish this card; take control of 1 monster your opponent controls until the end of this turn, and if you do, for the rest of this turn, its effects are negated and its ATK/DEF become 0."
+      ],
+      "contexts": [
+        {
+          "line": 113,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL)",
+            "\t\te3:SetValue(0)",
+            "\t\te3:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e3)",
+            "\t\tlocal e4=e3:Clone()"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c255686110.lua",
+      "name": "Iscylla, Windborne Kraken of Sunken Depths",
+      "clauses": [
+        "When you add a \"Windborne\" card(s) to your hand, this card gains 200 ATK/DEF for each card added until the end of this turn."
+      ],
+      "contexts": [
+        {
+          "line": 59,
+          "context": [
+            "EFFECT_UPDATE_ATTACK)",
+            "\t\te1:SetValue(200*eg:FilterCount(s.cfilter,nil,tp))",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\tc:RegisterEffect(e1)",
+            "\t\tlocal e2=e1:Clone()"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c259177849.lua",
+      "name": "Grand Blue Princess",
+      "clauses": [
+        "If this card is sent to the GY by card effect: You can target 1 card in your banishment; shuffle it into the Deck, and if you do, \"Grand Blue\" monsters you control gain 300 DEF until the end of the next turn."
+      ],
+      "contexts": [
+        {
+          "line": 135,
+          "context": [
+            "EFFECT_UPDATE_DEFENSE)",
+            "\t\te1:SetValue(300)",
+            "\t\te1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,2)",
+            "\t\tgc:RegisterEffect(e1)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c259669838.lua",
+      "name": "Krawler Plexus",
+      "clauses": [
+        "If a \"Krawler\" monster leaves the field because of an opponent's card or effect: You can shuffle this card and 2 other \"Krawler\" monsters from your GY into your Deck; this turn all \"Krawler\" monsters gain 300 ATK/DEF."
+      ],
+      "contexts": [
+        {
+          "line": 16,
+          "context": [
+            "EFFECT_UPDATE_ATTACK); ex:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE); ex:SetTarget(function(e,c) return c:IsSetCard(SET_KRAWLER) end); ex:SetValue(300); ex:SetReset(RESET_PHASE+PHASE_END); Duel.RegisterEffect(ex,tp); local ex2=ex:Clone(); ex2:SetCode(EFFECT_UPDATE_DEFENSE); Duel.RegisterEffect(ex2,tp) end end"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c259796760.lua",
+      "name": "Nuwa in the Wild",
+      "clauses": [
+        "During the Main Phase, if you control no other monster (Quick Effect): You can Tribute this card; negate the effects of all other face-up monsters on the field until the end of this turn, also, for the rest of this turn, their ATK becomes 0."
+      ],
+      "contexts": [
+        {
+          "line": 96,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL)",
+            "\t\te4:SetValue(0)",
+            "\t\te4:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\ttc:RegisterEffect(e4)",
+            "\tend"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c259844716.lua",
+      "name": "Yurei",
+      "clauses": [
+        "When an attack is declared involving your Spirit monster (Quick Effect): Immediately after this effect resolves, Normal Summon this card, and if you do, that Spirit monster's ATK is doubled until the end of this turn."
+      ],
+      "contexts": [
+        {
+          "line": 40,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL); ex:SetValue(tc:GetAttack()*2)",
+            " ex:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END); tc:RegisterEffect(ex)",
+            "end",
+            "function s.mark(e) e:GetHandler():RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,1) end",
+            "function s.retcon(e) return e:GetHandler():GetFlagEffect(id)>0 end"
+          ]
+        }
+      ]
+    },
+    {
+      "script": "c259924331.lua",
+      "name": "Pray for Your Life!",
+      "clauses": [
+        "Add 1 \"Bob\" and \"Umi\" or 1 card that lists \"Bob\" in its text from your Deck to your hand, then, if you activated this card in response to your opponent's monster effect, halve the ATK and DEF of all face-up monsters your opponent currently controls."
+      ],
+      "contexts": [
+        {
+          "line": 55,
+          "context": [
+            "EFFECT_SET_ATTACK_FINAL)",
+            "\t\t\tea:SetValue(math.floor(tc:GetAttack()/2))",
+            "\t\t\tea:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)",
+            "\t\t\ttc:RegisterEffect(ea)",
+            "\t\t\tlocal ed=ea:Clone()"
+          ]
+        }
+      ]
+    }
+  ],
+  "stock_reference": "tmp/omega_scripts/c2009101.lua uses RESET_EVENT+RESETS_STANDARD for both undated stat changes.",
+  "confirmed_installed": [
+    "c219047593.lua",
+    "c219714894.lua",
+    "c248891593.lua",
+    "c259924331.lua"
+  ],
+  "review": "The four stat changes have no printed duration. In Phantasm Spiral Resurgence the explicit turn-end duration modifies only negation, and its separate negation reset stays intact. Glaucus already separates its undated reduction from its expiring self-boost. Ignition this-turn language modifies LP paid, not the gain. Other listed stat effects have a printed time bound."
+}
