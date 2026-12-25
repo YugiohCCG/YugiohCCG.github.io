@@ -57,7 +57,7 @@ def artifact(path: Path, label: str, group: str, client: str = "omega", external
         "bytes": path.stat().st_size,
         "sha256": sha256(path),
     }
-    if external or group == "holograms":
+    if external or group in {"arts", "holograms"}:
         result["url"] = github_raw_url(relative)
     return result
 

@@ -833,7 +833,7 @@ def audit_release_manifest(audit: Audit, groups: dict[str, list[Path]]) -> None:
     audit.require(actual == expected, "release manifest: artifact membership differs from release")
     for row in rows:
         raw_url = "https://raw.githubusercontent.com/YugiohCCG/YugiohCCG.github.io/main/public/" + quote(str(row.get("path")), safe="/")
-        needs_raw = row.get("group") == "holograms" or (
+        needs_raw = row.get("group") in {"arts", "holograms"} or (
             row.get("client") == "mdpro4" and row.get("group") == "pics"
         )
         expected_url = raw_url if needs_raw else None
