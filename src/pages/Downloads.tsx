@@ -4,27 +4,70 @@ import Link from "../components/SiteLink";
 import cardsData from "../data/cards.json";
 import usePageMeta from "../hooks/usePageMeta";
 import useRemoteJson from "../hooks/useRemoteJson";
-import type { ReleaseArtifact, ReleaseManifest } from "../types/website";
+import type { ReleaseArtifact, ReleaseClient, ReleaseManifest } from "../types/website";
 import { asset } from "../utils/assets";
 
 const GROUP_DETAILS: Record<ReleaseArtifact["group"], { label: string; description: string; icon: string }> = {
   installer: { label: "Recommended Installer", description: "Everything required in one guided setup.", icon: "window" },
   database: { label: "Database", description: "Card records and game data.", icon: "database" },
   scripts: { label: "Scripts", description: "Card effects used by the duel engine.", icon: "code" },
+  strings: { label: "Archetype Strings", description: "Custom archetype names used by MDPro4.", icon: "code" },
   banlist: { label: "Banlist", description: "The current CCG format restrictions.", icon: "shield" },
   arts: { label: "Card Arts", description: "Artwork displayed throughout Omega.", icon: "image" },
   pics: { label: "Full Card Images", description: "Readable, full-resolution card renders.", icon: "cards" },
   holograms: { label: "Holograms", description: "Duel-field card projections.", icon: "sparkle" },
 };
 
-const INSTALL_PATHS = [
-  ["Database", "CCG_v1.db", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Databases`],
-  ["Scripts", "CCG_Scripts.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Scripts`],
-  ["Card Arts", "YGO_Omega_Images_v*.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Arts`],
-  ["Full Card Images", "YGO_Omega_Pics_v*.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Pics`],
-  ["Holograms", "YGO_Omega_Holograms_v*.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Holograms`],
-  ["Banlist", "CCG_Banlist.lflist.conf", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Banlists`],
-] as const;
+const CLIENTS: Record<ReleaseClient, {
+  eyebrow: string;
+  blurb: string;
+  installerTitle: string;
+  installerCaption: string;
+  installerCopy: string;
+  groups: ReleaseArtifact["group"][];
+  stepsTitle: string;
+  stepsCopy: string;
+  finish: string;
+  paths: ReadonlyArray<readonly [string, string, string]>;
+}> = {
+  omega: {
+    eyebrow: "Omega distribution",
+    blurb: "Install every card, script, image, hologram, and format rule needed to play in YGO Omega.",
+    installerTitle: "Omega Installer",
+    installerCaption: "OMEGA / INSTALL",
+    installerCopy: "Close YGO Omega and select its game folder. Setup downloads the database, Lua scripts, banlist, and card images and holograms.",
+    groups: ["database", "scripts", "banlist", "arts", "pics", "holograms"],
+    stepsTitle: "Install in six steps",
+    stepsCopy: "Extract every numbered archive part, then place each component in its matching Omega folder.",
+    finish: "Restart YGO Omega, then select the CCG database if prompted.",
+    paths: [
+      ["Database", "CCG_v1.db", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Databases`],
+      ["Scripts", "CCG_Scripts.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Scripts`],
+      ["Card Arts", "YGO_Omega_Images_v*.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Arts`],
+      ["Full Card Images", "YGO_Omega_Pics_v*.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Pics`],
+      ["Holograms", "YGO_Omega_Holograms_v*.zip", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Holograms`],
+      ["Banlist", "CCG_Banlist.lflist.conf", String.raw`C:\Program Files (x86)\YGO Omega\YGO Omega_Data\Files\Banlists`],
+    ],
+  },
+  mdpro4: {
+    eyebrow: "MDPro4 distribution",
+    blurb: "Install every card, script, image, archetype string, and format rule needed to play in MDPro4.",
+    installerTitle: "MDPro4 Installer",
+    installerCaption: "MDPRO4 / INSTALL",
+    installerCopy: "Close MDPro4 and select its game folder. Offline setup includes the database, Lua scripts, card strings, banlist, and artwork.",
+    groups: ["database", "scripts", "strings", "banlist", "pics"],
+    stepsTitle: "Install in five steps",
+    stepsCopy: "Extract every numbered archive part, then place each component in the MDPro4 Expansions folder.",
+    finish: "Restart MDPro4, then enable the CCG expansion if prompted.",
+    paths: [
+      ["Database", "CCG_MDPro4.cdb", String.raw`<MDPro4>\Expansions`],
+      ["Scripts", "CCG_MDPro4_Scripts.zip", String.raw`<MDPro4>\Expansions\script`],
+      ["Full Card Images", "MDPro4_Pics_v*.zip", String.raw`<MDPro4>\Expansions\pics`],
+      ["Archetype Strings", "strings.conf", String.raw`<MDPro4>\Expansions`],
+      ["Banlist", "CCG_Banlist.lflist.conf", String.raw`<MDPro4>\Expansions`],
+    ],
+  },
+};
 
 const formatBytes = (bytes: number) => {
   const units = ["B", "KB", "MB", "GB"];
@@ -37,6 +80,8 @@ const formatBytes = (bytes: number) => {
 const formatDate = (value?: string) => value
   ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
   : "Unknown";
+
+const clientOf = (file: ReleaseArtifact): ReleaseClient => file.client ?? "omega";
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
@@ -65,7 +110,7 @@ function CopyButton({ value, label = "Copy" }: { value: string; label?: string }
   return <button type="button" className={`download-copy${copied ? " is-copied" : ""}`} onClick={copy} aria-label={`${label}: ${value}`}><Icon name={copied ? "check" : "copy"} /><span>{copied ? "Copied" : label}</span></button>;
 }
 
-function DownloadButton({ file, prominent = false }: { file: ReleaseArtifact; prominent?: boolean }) {
+function DownloadButton({ file }: { file: ReleaseArtifact }) {
   const [progress, setProgress] = useState<number | null>(null);
   const downloadUrl = file.url ?? asset(file.path);
   const download = async () => {
@@ -95,8 +140,8 @@ function DownloadButton({ file, prominent = false }: { file: ReleaseArtifact; pr
       window.location.assign(downloadUrl);
     }
   };
-  return <button type="button" className={`download-action${prominent ? " is-hero" : ""}`} onClick={download} disabled={progress != null}>
-    <Icon name="download" /><span>{progress == null ? (prominent ? "Download for Windows" : "Download") : `Downloading ${progress}%`}</span>
+  return <button type="button" className="download-action" onClick={download} disabled={progress != null}>
+    <Icon name="download" /><span>{progress == null ? "Download" : `Downloading ${progress}%`}</span>
     {progress != null && <i style={{ width: `${progress}%` }} />}
   </button>;
 }
@@ -111,14 +156,19 @@ function ArtifactRow({ file }: { file: ReleaseArtifact }) {
 export default function Downloads() {
   usePageMeta();
   const [saved, setSaved] = useState(false);
+  const [client, setClient] = useState<ReleaseClient>("omega");
   const { data: manifest, loading, error } = useRemoteJson<ReleaseManifest>("data/release-manifest.json");
+  const view = CLIENTS[client];
   const grouped = useMemo(() => {
     const groups = new Map<ReleaseArtifact["group"], ReleaseArtifact[]>();
-    for (const file of manifest?.files ?? []) groups.set(file.group, [...(groups.get(file.group) ?? []), file]);
+    for (const file of manifest?.files ?? []) {
+      if (clientOf(file) !== client) continue;
+      groups.set(file.group, [...(groups.get(file.group) ?? []), file]);
+    }
     return groups;
-  }, [manifest]);
+  }, [manifest, client]);
   const installer = grouped.get("installer")?.[0];
-  const manualGroups = (["database", "scripts", "banlist", "arts", "pics", "holograms"] as const).filter((group) => grouped.has(group));
+  const manualGroups = view.groups.filter((group) => grouped.has(group));
   const manualFiles = manualGroups.flatMap((group) => grouped.get(group) ?? []);
   const manualSize = manualFiles.reduce((total, file) => total + file.bytes, 0);
 
@@ -134,16 +184,30 @@ export default function Downloads() {
     <section className="downloads-hero anim-rise">
       <div className="downloads-hero-glow" aria-hidden="true" />
       <div className="downloads-hero-top">
-        <div><p className="downloads-eyebrow"><span /> Omega distribution</p><PrintTitle as="h2" caption="READY TO / PLAY">Install the CCG add-on</PrintTitle><p>Install every card, script, image, hologram, and format rule needed to play in YGO Omega.</p></div>
+        <div><p className="downloads-eyebrow"><span /> {view.eyebrow}</p><PrintTitle as="h1" caption="READY TO / PLAY">CCG Downloads</PrintTitle><p>{view.blurb}</p></div>
         {manifest && <div className="downloads-release"><span>Current release</span><strong>{manifest.version}</strong><small>Updated {formatDate(manifest.released_at)}</small></div>}
+      </div>
+      <div className="downloads-client-toggle" role="tablist" aria-label="Download client">
+        <button type="button" role="tab" aria-selected={client === "omega"} className={client === "omega" ? "is-active" : ""} onClick={() => setClient("omega")}>YGO Omega</button>
+        <button type="button" role="tab" aria-selected={client === "mdpro4"} className={client === "mdpro4" ? "is-active" : ""} onClick={() => setClient("mdpro4")}>MDPro4</button>
       </div>
       {loading && <div className="downloads-notice" role="status">Loading the latest release…</div>}
       {Boolean(error) && <div className="downloads-notice is-error">Release metadata could not be loaded.</div>}
       {installer && <div className="downloads-installer">
         <div className="downloads-installer-mark"><Icon name="window" /></div>
-        <div className="downloads-installer-copy"><PrintTitle as="h2" caption="OMEGA / INSTALL">Omega Installer</PrintTitle><p>Install or update the CCG add-on.</p><div className="downloads-requirements"><span><Icon name="check" /> Windows</span><span><Icon name="check" /> {formatBytes(installer.bytes)}</span><span><Icon name="check" /> Safe update</span></div></div>
-        <div className="downloads-installer-actions"><DownloadButton file={installer} prominent /><Link to="/releases">See release notes <Icon name="arrow" /></Link></div>
+        <div className="downloads-installer-copy"><PrintTitle as="h2" caption={view.installerCaption}>{view.installerTitle}</PrintTitle><p>{view.installerCopy}</p><div className="downloads-requirements"><span><Icon name="check" /> Windows</span><span><Icon name="check" /> {formatBytes(installer.bytes)}</span></div></div>
+        <div className="downloads-installer-actions">
+          <div className="downloads-installer-buttons">
+            <a className="download-action is-hero" href={installer.url ?? asset(installer.path)}><Icon name="download" /> Download for Windows</a>
+            <a className="download-action is-hero is-updater" href={`https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/ccg-update-feed/CCG_${client}_Updater.exe`}><Icon name="download" /> Download updater</a>
+          </div>
+          <div className="downloads-installer-links">
+            <CopyButton value={installer.sha256} label="Copy SHA-256" />
+            <Link to="/releases">Release notes <Icon name="arrow" /></Link>
+          </div>
+        </div>
       </div>}
+      {!installer && client === "mdpro4" && !loading && <div className="downloads-notice" role="status">The MDPro4 installer EXE is produced when the release is compiled with Inno Setup. Manual files remain available below.</div>}
       {manifest && <div className="downloads-stats"><div><strong>{manifest.card_count}</strong><span>Playable cards</span></div><div><strong>{manifest.monster_count}</strong><span>Monsters</span></div><div><strong>{manualFiles.length}</strong><span>Verified files</span></div><div><strong>SHA-256</strong><span>Checksums included</span></div></div>}
     </section>
 
@@ -157,27 +221,24 @@ export default function Downloads() {
       })}</div>
     </section>}
 
-    <section className="downloads-section">
-      <h2 className="font-display text-3xl">How to play custom Yu-Gi-Oh! cards in YGO Omega</h2>
-      <ol className="mt-3 list-decimal space-y-2 pl-5">
-        <li>Install YGO Omega on Windows.</li>
-        <li>Run the CCG add-on installer above, or follow the manual setup below.</li>
-        <li>Build or open a deck in the <Link className="underline" to="/deck-builder/">CCG deck builder</Link>, export it as a YDK file, then import it in Omega.</li>
-      </ol>
-    </section>
-
     <section className="downloads-section downloads-install-guide">
-      <header className="downloads-section-head"><div><p className="downloads-eyebrow">Manual setup</p><PrintTitle as="h2" caption="PLAYER / GUIDE">Install in six steps</PrintTitle><p>Extract every numbered archive part, then place each component in its matching Omega folder.</p></div><span className="downloads-guide-badge">Default Windows paths</span></header>
-      <ol className="downloads-steps">{INSTALL_PATHS.map(([label, file, path], index) => <li key={label}><div className="downloads-step-number">{String(index + 1).padStart(2, "0")}</div><div className="downloads-step-copy"><span>{label}</span><strong>{file}</strong><div><code>{path}</code><CopyButton value={path} /></div></div></li>)}</ol>
-      <div className="downloads-restart"><span><Icon name="check" /></span><div><strong>Finish the installation</strong><p>Restart YGO Omega, then select the CCG database if prompted.</p></div></div>
+      <header className="downloads-section-head"><div><p className="downloads-eyebrow">Manual setup</p><PrintTitle as="h2" caption="PLAYER / GUIDE">{view.stepsTitle}</PrintTitle><p>{view.stepsCopy}</p></div><span className="downloads-guide-badge">{client === "omega" ? "Default Windows paths" : "MDPro4 Expansions folder"}</span></header>
+      <ol className="downloads-steps">{view.paths.map(([label, file, path], index) => <li key={label}><div className="downloads-step-number">{String(index + 1).padStart(2, "0")}</div><div className="downloads-step-copy"><span>{label}</span><strong>{file}</strong><div><code>{path}</code><CopyButton value={path} /></div></div></li>)}</ol>
+      <div className="downloads-restart"><span><Icon name="check" /></span><div><strong>Finish the installation</strong><p>{view.finish}</p></div></div>
     </section>
 
     <section className="downloads-section downloads-help">
       <header className="downloads-section-head"><div><p className="downloads-eyebrow">Support</p><PrintTitle as="h2" caption="HELP / DESK">Troubleshooting</PrintTitle><p></p></div></header>
       <div className="downloads-faq">
-        <details><summary>Omega is installed somewhere else <Icon name="arrow" /></summary><p>Choose the folder containing <code>YGO Omega.exe</code> in the installer, or replace the root shown in the manual paths.</p></details>
-        <details><summary>Cards appear without images or holograms <Icon name="arrow" /></summary><p>Confirm every numbered ZIP part was extracted into its matching folder, then restart Omega.</p></details>
-        <details><summary>Scarstech Circuit victory text is missing <Icon name="arrow" /></summary><p>Back up <code>YGO Omega_Data\Files\Bundles\strdata.conf</code>, then append <code>!victory 0x24 Victory by the effect of &quot;Scarstech Circuit&quot;</code> once.</p></details>
+        {client === "omega" ? <>
+          <details><summary>Omega is installed somewhere else <Icon name="arrow" /></summary><p>Choose the folder containing <code>YGO Omega.exe</code> in the installer, or replace the root shown in the manual paths.</p></details>
+          <details><summary>Cards appear without images or holograms <Icon name="arrow" /></summary><p>Confirm every numbered ZIP part was extracted into its matching folder, then restart Omega.</p></details>
+          <details><summary>Scarstech Circuit victory text is missing <Icon name="arrow" /></summary><p>Back up <code>YGO Omega_Data\Files\Bundles\strdata.conf</code>, then append <code>!victory 0x24 Victory by the effect of &quot;Scarstech Circuit&quot;</code> once.</p></details>
+        </> : <>
+          <details><summary>MDPro4 is installed somewhere else <Icon name="arrow" /></summary><p>Choose the folder containing <code>MDPro4.exe</code> in the installer, then place manual files in that folder&apos;s <code>Expansions</code> directory.</p></details>
+          <details><summary>Cards appear without images <Icon name="arrow" /></summary><p>Confirm every numbered <code>MDPro4_Pics_v*.zip</code> part was extracted into <code>Expansions\pics</code>, then restart MDPro4.</p></details>
+          <details><summary>Custom archetypes have no names <Icon name="arrow" /></summary><p>Copy <code>strings.conf</code> into <code>Expansions</code>. MDPro4 reads custom set names from that file.</p></details>
+        </>}
         <details><summary>How do I verify a download? <Icon name="arrow" /></summary><p>Compute its SHA-256 hash and compare it with the value beside the file. A mismatch means the download is incomplete or stale.</p></details>
       </div>
     </section>

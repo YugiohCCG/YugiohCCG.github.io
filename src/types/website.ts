@@ -1,6 +1,9 @@
+export type ReleaseClient = "omega" | "mdpro4";
+
 export type ReleaseArtifact = {
   label: string;
-  group: "installer" | "database" | "scripts" | "banlist" | "arts" | "pics" | "holograms";
+  group: "installer" | "database" | "scripts" | "banlist" | "arts" | "pics" | "holograms" | "strings";
+  client?: ReleaseClient;
   path: string;
   url?: string;
   bytes: number;

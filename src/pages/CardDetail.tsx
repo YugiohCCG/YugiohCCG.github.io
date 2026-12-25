@@ -16,7 +16,7 @@ export default function CardDetail() {
   const { open } = useImageViewer();
   const [shared, setShared] = useState(false);
   const { cardId = "" } = useParams();
-  const { cards } = useCards({ includeTCG: false, includeCustom: true, includeTest: false, ignoreTextQuery: true });
+  const { cards } = useCards({ includeTCG: false, includeCustom: true, includeTest: false, ignoreTextQuery: true, includeHidden: true });
   const { data: support } = useRemoteJson<SupportStatus>("data/support-status.json");
   const card = cards.find((item) => String(item.passcode) === cardId || item.id === cardId);
   usePageMeta(card ? {

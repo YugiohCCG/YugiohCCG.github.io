@@ -26,6 +26,7 @@ export default function Cards() {
     includeCustom: true,
     includeTest: false,
     ignoreTextQuery: true,
+    includeHidden: true,
   });
   const { withLegal, loading: loadingBan, error: errorBan } = useBanlistCards("TCG");
   const [params] = useSearchParams();
