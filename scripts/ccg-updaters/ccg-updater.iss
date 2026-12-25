@@ -1,4 +1,4 @@
-#ifndef Client
+﻿#ifndef Client
 #define Client "mdpro4"
 #endif
 #if Client == "mdpro4"
@@ -12,7 +12,7 @@
 [Setup]
 AppId=CCG_{#Client}_Updater
 AppName=CCG Updater for {#Game}
-AppVersion=1.0.0
+AppVersion=1.0.1
 DefaultDirName={#DefaultFolder}
 AppendDefaultDirName=no
 DisableDirPage=no
@@ -20,9 +20,9 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 Uninstallable=no
-CreateAppDir=no
+CreateAppDir=yes
 OutputDir=..\..\outputs
-OutputBaseFilename=CCG_{#Client}_Updater
+OutputBaseFilename=CCG_{#Client}_Updater_1.0.1
 WizardStyle=modern
 CloseApplications=no
 
@@ -36,16 +36,23 @@ Source: "update.ps1"; Flags: dontcopy
 function PrepareToInstall(var NeedsRestart: Boolean): string;
 var
   ExitCode: Integer;
-  CommandLine: string;
+  CommandLine, ErrorLog: string;
+  ErrorText: AnsiString;
 begin
   Result := '';
   ExtractTemporaryFile('update.ps1');
+  ErrorLog := ExpandConstant('{tmp}\update-error.txt');
   CommandLine := '-NoProfile -ExecutionPolicy Bypass -File ' +
     AddQuotes(ExpandConstant('{tmp}\update.ps1')) + ' -Client {#Client} -GameFolder ' +
-    AddQuotes(RemoveBackslashUnlessRoot(ExpandConstant('{app}')));
+    AddQuotes(RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) + ' -ErrorLog ' + AddQuotes(ErrorLog);
   if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), CommandLine,
     '', SW_SHOW, ewWaitUntilTerminated, ExitCode) then
     Result := 'Windows PowerShell could not be started.'
   else if ExitCode <> 0 then
-    Result := 'The update could not complete. Check the selected folder, close the game, and retry.';
+  begin
+    if LoadStringFromFile(ErrorLog, ErrorText) then
+      Result := UTF8Decode(ErrorText)
+    else
+      Result := 'The update could not complete. Check the selected folder, close the game, and retry.';
+  end;
 end;

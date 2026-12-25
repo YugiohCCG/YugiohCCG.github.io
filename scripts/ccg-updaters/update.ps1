@@ -1,8 +1,14 @@
-param(
+﻿param(
     [Parameter(Mandatory)][ValidateSet('mdpro4','omega')][string]$Client,
-    [Parameter(Mandatory)][string]$GameFolder
+    [Parameter(Mandatory)][string]$GameFolder,
+    [string]$ErrorLog
 )
 $ErrorActionPreference = 'Stop'
+trap {
+    if ($ErrorLog) { [IO.File]::WriteAllText($ErrorLog, $_.Exception.Message) }
+    Write-Error -ErrorRecord $_ -ErrorAction Continue
+    exit 1
+}
 $repo = 'YugiohCCG/YugiohCCG.github.io'
 $headers = @{ 'User-Agent' = 'CCG-Windows-Updater' }
 $root = (Get-Item -LiteralPath $GameFolder).FullName
@@ -25,12 +31,19 @@ function Get-SafePath([string]$RelativePath) {
     $path = $root
     foreach ($part in ($RelativePath -split '/')) {
         $path = Join-Path $path $part
-        if ((Test-Path -LiteralPath $path) -and
-            ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        if (([IO.File]::Exists($path) -or [IO.Directory]::Exists($path)) -and
+            ([IO.File]::GetAttributes($path) -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Cannot update through a linked path: $path"
         }
     }
     return $path
+}
+
+function Get-ContentHash([string]$Path) {
+    $file = [IO.File]::OpenRead($Path)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($sha.ComputeHash($file)).Replace('-', '') }
+    finally { $sha.Dispose(); $file.Dispose() }
 }
 
 Write-Host 'Checking the CCG release...'
@@ -60,7 +73,7 @@ foreach ($entry in $manifest.files) {
     $offset += $entry.size
     $destination = Get-SafePath $entry.path
     if ((Test-Path -LiteralPath $destination -PathType Leaf) -and
-        (Get-FileHash -LiteralPath $destination).Hash -eq $entry.sha256) { continue }
+        (Get-ContentHash $destination) -eq $entry.sha256) { continue }
     $pending.Add($entry)
 }
 if ($offset -ne $manifest.size) { throw 'The update manifest is incomplete.' }
@@ -85,7 +98,7 @@ try {
             $stop += $pending[$end].size
             $end++
         }
-        $request = New-Object System.Net.Http.HttpRequestMessage('GET', "$base/${packName}?slice=$start")
+        $request = New-Object System.Net.Http.HttpRequestMessage('GET', "$base/${packName}?slice=$start-$stop")
         $request.Headers.Range = New-Object System.Net.Http.Headers.RangeHeaderValue($start, ($stop - 1))
         try {
             $response = $http.SendAsync($request, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
@@ -104,7 +117,7 @@ try {
                         if ($bytes.Length -ne $entry.size) { throw "Incomplete download: $($entry.path)" }
                         $staged = Join-Path $temp ([string]$position)
                         [IO.File]::WriteAllBytes($staged, $bytes)
-                        if ((Get-FileHash -LiteralPath $staged).Hash -ne $entry.sha256) {
+                        if ((Get-ContentHash $staged) -ne $entry.sha256) {
                             throw "Checksum mismatch: $($entry.path)"
                         }
                     }
@@ -123,7 +136,7 @@ try {
         try {
             [IO.File]::Copy((Join-Path $temp ([string]$index)), $replacement, $false)
             if ([IO.File]::Exists($destination)) {
-                if ((Get-FileHash -LiteralPath $destination).Hash -eq $entry.sha256) { continue }
+                if ((Get-ContentHash $destination) -eq $entry.sha256) { continue }
                 $backup = Get-SafePath "$backupName/$($entry.path)"
                 [IO.Directory]::CreateDirectory((Split-Path -LiteralPath $backup)) | Out-Null
                 [IO.File]::Replace($replacement, $destination, $backup)
