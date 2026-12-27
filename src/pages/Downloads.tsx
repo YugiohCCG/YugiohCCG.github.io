@@ -7,6 +7,8 @@ import useRemoteJson from "../hooks/useRemoteJson";
 import type { ReleaseArtifact, ReleaseClient, ReleaseManifest } from "../types/website";
 import { asset } from "../utils/assets";
 
+const androidRelease = "https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/ccg-android-v0.2";
+
 const GROUP_DETAILS: Record<ReleaseArtifact["group"], { label: string; description: string; icon: string }> = {
   installer: { label: "Recommended Installer", description: "Everything required in one guided setup.", icon: "window" },
   database: { label: "Database", description: "Card records and game data.", icon: "database" },
@@ -85,6 +87,7 @@ const clientOf = (file: ReleaseArtifact): ReleaseClient => file.client ?? "omega
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
+    phone: <><rect x="5" y="2" width="14" height="20" rx="3" /><path d="M10 18h4" /></>,
     download: <><path d="M12 3v11" /><path d="m7.5 10 4.5 4.5 4.5-4.5" /><path d="M4 18v2h16v-2" /></>,
     copy: <><rect x="8" y="8" width="11" height="11" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>,
     window: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M7 6.5h.01M10 6.5h.01" /></>,
@@ -207,6 +210,32 @@ export default function Downloads() {
           </div>
         </div>
       </div>}
+      {client === "mdpro4" && (
+        <section className="downloads-installer" aria-label="Android downloads">
+          <div className="downloads-installer-mark"><Icon name="phone" /></div>
+          <div className="downloads-installer-copy">
+            <PrintTitle as="h2" caption="MDPRO4 / ANDROID">Android installer</PrintTitle>
+            <p>Install the APK and tap Save CCG expansion, or download the .ypk directly. In MDPro4, import the .ypk from Downloads and check the CCG banlist.</p>
+            <div className="downloads-requirements">
+              <span>Android 8+</span><span>Beta 0.2</span><span>172 MB each</span>
+            </div>
+          </div>
+          <div className="downloads-installer-actions">
+            <div className="downloads-installer-buttons">
+              <a className="download-action is-hero" href={androidRelease + "/CCG-Installer-Android.apk"}>
+                <Icon name="download" /> Download Android APK
+              </a>
+              <a className="download-action is-hero is-updater" href={androidRelease + "/CCG-MDPro4.ypk"}>
+                <Icon name="download" /> Download expansion (.ypk)
+              </a>
+            </div>
+            <div className="downloads-installer-links">
+              <CopyButton value="8dc5a1dfdbdd8f5c9c505f1bc570d8368bb6fe6754f562e96ff5e137293b4eeb" label="APK SHA-256" />
+              <CopyButton value="31d7564f7bcfc1e46d709a62b7c58f456c90756eee62b8fbbf00e68f73b14974" label="YPK SHA-256" />
+            </div>
+          </div>
+        </section>
+      )}
       {!installer && client === "mdpro4" && !loading && <div className="downloads-notice" role="status">The MDPro4 installer EXE is produced when the release is compiled with Inno Setup. Manual files remain available below.</div>}
       {manifest && <div className="downloads-stats"><div><strong>{manifest.card_count}</strong><span>Playable cards</span></div><div><strong>{manifest.monster_count}</strong><span>Monsters</span></div><div><strong>{manualFiles.length}</strong><span>Verified files</span></div><div><strong>SHA-256</strong><span>Checksums included</span></div></div>}
     </section>
