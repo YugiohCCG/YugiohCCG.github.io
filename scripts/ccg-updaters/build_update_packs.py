@@ -6,10 +6,12 @@ import re
 import zipfile
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--mdpro4', type=pathlib.Path, required=True)
-parser.add_argument('--omega', type=pathlib.Path, required=True)
+parser.add_argument('--mdpro4', type=pathlib.Path)
+parser.add_argument('--omega', type=pathlib.Path)
 parser.add_argument('--output', type=pathlib.Path, required=True)
 args = parser.parse_args()
+if not args.mdpro4 and not args.omega:
+    parser.error('give --mdpro4, --omega, or both')
 args.output.mkdir(parents=True, exist_ok=True)
 
 def write_pack(client, entries):
@@ -58,5 +60,7 @@ def omega():
     banlist = 'CCG_Banlist.lflist.conf'
     yield f'{root}/Banlists/{banlist}', (args.omega / 'CCG_Banlist' / banlist).read_bytes()
 
-write_pack('mdpro4', mdpro4())
-write_pack('omega', omega())
+if args.mdpro4:
+    write_pack('mdpro4', mdpro4())
+if args.omega:
+    write_pack('omega', omega())

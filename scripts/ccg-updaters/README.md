@@ -5,9 +5,14 @@ uses HTTP range requests to download changed files from a versioned pack. It
 verifies all downloads before applying them and saves replaced files to
 `CCG-Backups` in the game folder. Files removed from the release remain on disk.
 
-Build both update packs with Python 3.10 or later.
+Build the update packs with Python 3.10 or later. The first command makes the
+approved MDPro4 payload and the `public/CCG Downloads/MDPro4` files from an
+up-to-date game folder. MDPro4 card fixes are made there, so running
+`package_mdpro4_ccg.py` or the Omega release pipeline afterwards replaces them
+with older conversions. Leave out `--mdpro4` or `--omega` to build one client.
 
 ```powershell
+python scripts/package_mdpro4_install.py --game <MDPro4 folder> --payload <MDPro4-installer-payload>
 python scripts/ccg-updaters/build_update_packs.py --mdpro4 <MDPro4-installer-payload> --omega 'public/CCG Downloads' --output <staging>
 ```
 
@@ -23,6 +28,7 @@ version for its client. Leave at least the previous pack and manifest available
 for users with updates in progress. To roll back a published payload, upload the
 previous payload under a higher version number.
 
-Compile `ccg-updater.iss` with Inno Setup 6 and `/DClient=mdpro4` or
+Compile `../ccg-mdpro4-offline-installer.iss` with `/DPayload=<MDPro4-installer-payload>`
+for the full MDPro4 installer. Compile `ccg-updater.iss` with Inno Setup 6 and `/DClient=mdpro4` or
 `/DClient=omega`. Keep the generated executables available alongside the full
 installers. Publishing payload updates does not require recompiling the updater.
