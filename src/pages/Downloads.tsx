@@ -7,7 +7,7 @@ import useRemoteJson from "../hooks/useRemoteJson";
 import type { ReleaseArtifact, ReleaseClient, ReleaseManifest } from "../types/website";
 import { asset } from "../utils/assets";
 
-const androidRelease = "https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/ccg-android-v0.2";
+const androidRelease = "https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/ccg-android-v0.3";
 
 const GROUP_DETAILS: Record<ReleaseArtifact["group"], { label: string; description: string; icon: string }> = {
   installer: { label: "Recommended Installer", description: "Everything required in one guided setup.", icon: "window" },
@@ -217,7 +217,7 @@ export default function Downloads() {
             <PrintTitle as="h2" caption="MDPRO4 / ANDROID">Android installer</PrintTitle>
             <p>Install the APK and tap Save CCG expansion, or download the .ypk directly. In MDPro4, import the .ypk from Downloads and check the CCG banlist.</p>
             <div className="downloads-requirements">
-              <span>Android 8+</span><span>Beta 0.2</span><span>172 MB each</span>
+              <span>Android 8+</span><span>Beta 0.3</span><span>172 MB each</span>
             </div>
           </div>
           <div className="downloads-installer-actions">
@@ -230,8 +230,8 @@ export default function Downloads() {
               </a>
             </div>
             <div className="downloads-installer-links">
-              <CopyButton value="8dc5a1dfdbdd8f5c9c505f1bc570d8368bb6fe6754f562e96ff5e137293b4eeb" label="APK SHA-256" />
-              <CopyButton value="31d7564f7bcfc1e46d709a62b7c58f456c90756eee62b8fbbf00e68f73b14974" label="YPK SHA-256" />
+              <CopyButton value="cd75c2bf6db653525535cb591e254ea133baf61ee9250888db9faad3e0abcc16" label="APK SHA-256" />
+              <CopyButton value="62ae8862c32aded7ab6906fa3e7c5d43c101c01605f83b72dabf37110deefa5a" label="YPK SHA-256" />
             </div>
           </div>
         </section>

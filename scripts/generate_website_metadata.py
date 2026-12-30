@@ -37,9 +37,9 @@ MDPRO4_INSTALLER = {
     "group": "installer",
     "client": "mdpro4",
     "path": "CCG Downloads/MDPro4/CCG_MDPro4_Addon_Setup.exe",
-    "bytes": 266496247,
-    "sha256": "18178a476586530a231c727fe05691a9fff9a72a0ccdc23748cab9114108a3a7",
-    "url": "https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/mdpro4-addon-1.0.0/CCG_MDPro4_Addon_Setup.exe",
+    "bytes": 266913851,
+    "sha256": "c5c98355f0244446292f80ae51cc8a9f32a79e1824c5cb8c75823cb57647a6cf",
+    "url": "https://github.com/YugiohCCG/YugiohCCG.github.io/releases/download/mdpro4-addon-1.1.0/CCG_MDPro4_Addon_Setup.exe",
 }
 
 
