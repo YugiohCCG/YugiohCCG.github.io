@@ -8,17 +8,34 @@ import zipfile
 parser = argparse.ArgumentParser()
 parser.add_argument('--mdpro4', type=pathlib.Path)
 parser.add_argument('--omega', type=pathlib.Path)
+parser.add_argument('--previous', type=pathlib.Path, action='append', default=[],
+                    help='manifest that the new pack replaces, named <client>-v<N>.json')
 parser.add_argument('--output', type=pathlib.Path, required=True)
 args = parser.parse_args()
 if not args.mdpro4 and not args.omega:
     parser.error('give --mdpro4, --omega, or both')
 args.output.mkdir(parents=True, exist_ok=True)
 
+def order(client, entries):
+    # The updater downloads neighbouring changed files in one request, and GitHub
+    # blocks players who send too many. Newly changed files go first, followed by
+    # the rest in their previous order, so changes from each release stay together.
+    entries = sorted(entries)
+    previous = {}
+    for manifest in args.previous:
+        if manifest.name.startswith(f'{client}-v'):
+            files = json.loads(manifest.read_text(encoding='ascii'))['files']
+            previous = {f['path']: (index, f['sha256']) for index, f in enumerate(files)}
+    def position(entry):
+        index, digest = previous.get(entry[0], (-1, ''))
+        return index if digest == hashlib.sha256(entry[1]).hexdigest() else -1
+    return sorted(entries, key=position)
+
 def write_pack(client, entries):
     files = []
     seen = set()
     with (args.output / f'{client}.pack').open('wb') as pack:
-        for path, data in sorted(entries):
+        for path, data in order(client, entries):
             if path.lower() in seen or not data:
                 raise ValueError(path)
             seen.add(path.lower())

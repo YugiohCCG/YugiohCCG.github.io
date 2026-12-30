@@ -13,8 +13,12 @@ with older conversions. Leave out `--mdpro4` or `--omega` to build one client.
 
 ```powershell
 python scripts/package_mdpro4_install.py --game <MDPro4 folder> --payload <MDPro4-installer-payload>
-python scripts/ccg-updaters/build_update_packs.py --mdpro4 <MDPro4-installer-payload> --omega 'public/CCG Downloads' --output <staging>
+python scripts/ccg-updaters/build_update_packs.py --mdpro4 <MDPro4-installer-payload> --omega 'public/CCG Downloads' --previous <mdpro4-vN.json> --previous <omega-vN.json> --output <staging>
 ```
+
+Always pass the live manifests as `--previous`. They keep changed files together in
+the pack. Without them an update can need hundreds of requests, which GitHub blocks
+with error 429.
 
 Use the same approved MDPro4 payload that goes into the offline installer and the
 release ZIPs that are used by the Omega installer. Each pack contains the complete
