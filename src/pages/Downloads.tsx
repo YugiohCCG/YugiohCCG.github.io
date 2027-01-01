@@ -56,7 +56,7 @@ const CLIENTS: Record<ReleaseClient, {
     blurb: "Install every card, script, image, archetype string, and format rule needed to play in MDPro4.",
     installerTitle: "MDPro4 Installer",
     installerCaption: "MDPRO4 / INSTALL",
-    installerCopy: "Close MDPro4 and select its game folder. Offline setup includes the database, Lua scripts, card strings, banlist, and artwork.",
+    installerCopy: "Close MDPro4 and select its game folder. Offline setup includes the database, Lua scripts, card strings, banlist, artwork, and nine CCG bots for Solo mode. To get the bots with the updater, download it again: older copies only update the cards.",
     groups: ["database", "scripts", "strings", "banlist", "pics"],
     stepsTitle: "Install in five steps",
     stepsCopy: "Extract every numbered archive part, then place each component in the MDPro4 Expansions folder.",

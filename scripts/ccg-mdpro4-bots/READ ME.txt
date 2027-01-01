@@ -1,0 +1,38 @@
+CCG BOTS FOR MDPRO4
+
+Aquamarine, Arckcestial, Ghostrick, Gravinity, Killamity, Ohmen, Shining Brigade Master, Stellaer
+and Terrarumian.
+
+Play them in Solo mode
+Open MDPro4 from its usual shortcut and pick a bot at the top of the Solo list.
+If you open MDPro4.exe directly, the bots are in the list but can't join the duel.
+They need the OcgCore duel engine, which is the game's default setting.
+
+Turn them off or on
+"Turn OFF bots in Solo.bat" takes them out of the list and lets your MDPro4 shortcuts open the game directly again.
+Use it before you move or delete this folder. "Turn ON bots in Solo.bat" adds them back.
+A game update takes the bots out of the list. They come back the next time you open MDPro4 from its shortcut.
+
+What turning them on changes
+- Adds one entry per bot to the bot.conf of each language in Data\locales. The originals are copied to the Backup folder.
+- Sets their pictures in Data\Windbot\BotCatalog.json.
+- Adds the deck file Data\Windbot\Decks\AI_Test.ydk if the game has none.
+- Your MDPro4 shortcuts open AquamarineHelper.exe, which opens the game, waits for you to pick a bot, and closes
+  after the game does. It has no window and only accepts connections from this computer (ports 7912 to 7921).
+  If you have no MDPro4 shortcut, one is made on the desktop.
+Nothing starts with Windows, and MDPro4's program files are not changed.
+
+LAN rooms
+Open a room in MDPro4, then run one of the "Start ... Bot.bat" files. It joins on port 7911.
+
+Shining Brigade Master
+This bot looks ahead before each move, so it can take longer than the others.
+It never sees your hand. It guesses your deck by comparing the cards you have shown with
+the built-in bots' deck lists. To let it compare with your own deck lists too, add this line to Master\Brain\folders.txt:
+..\..\..\Deck
+
+If a bot doesn't join
+Look at Logs\helper.txt and Logs\last duel.txt. Duel logs stay in this folder and are not sent anywhere.
+
+Keep this folder directly inside the MDPro4 folder.
+Built on WindBot (https://github.com/IceYGO/windbot). See LICENSE.

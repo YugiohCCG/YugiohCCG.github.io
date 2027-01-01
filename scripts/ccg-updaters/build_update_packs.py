@@ -7,13 +7,14 @@ import zipfile
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--mdpro4', type=pathlib.Path)
+parser.add_argument('--mdpro4-bots', type=pathlib.Path, help='folder made by package_mdpro4_bots.py')
 parser.add_argument('--omega', type=pathlib.Path)
 parser.add_argument('--previous', type=pathlib.Path, action='append', default=[],
                     help='manifest that the new pack replaces, named <client>-v<N>.json')
 parser.add_argument('--output', type=pathlib.Path, required=True)
 args = parser.parse_args()
-if not args.mdpro4 and not args.omega:
-    parser.error('give --mdpro4, --omega, or both')
+if not args.mdpro4 and not args.mdpro4_bots and not args.omega:
+    parser.error('give --mdpro4, --mdpro4-bots or --omega')
 args.output.mkdir(parents=True, exist_ok=True)
 
 def order(client, entries):
@@ -58,6 +59,12 @@ def mdpro4():
         for file in matching:
             yield f'{folder}/{file.name}', file.read_bytes()
 
+def mdpro4_bots():
+    # update.ps1 only accepts the files that package_mdpro4_bots.py collects.
+    for file in (args.mdpro4_bots / 'AquamarineBot').rglob('*'):
+        if file.is_file():
+            yield file.relative_to(args.mdpro4_bots).as_posix(), file.read_bytes()
+
 def omega():
     root = 'YGO Omega_Data/Files'
     sources = [('Databases', 'CCG_Database/CCG_Database.zip', r'CCG_v1\.db'),
@@ -79,5 +86,7 @@ def omega():
 
 if args.mdpro4:
     write_pack('mdpro4', mdpro4())
+if args.mdpro4_bots:
+    write_pack('mdpro4-bots', mdpro4_bots())
 if args.omega:
     write_pack('omega', omega())
